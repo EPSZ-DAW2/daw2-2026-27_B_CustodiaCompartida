@@ -2,156 +2,161 @@
 
 namespace app\models;
 
-//EPSZ-DAW2: Comenta la línea siguiente cuando tengas configurado este modelo.
-throw new \Exception( 'Configura el modelo Usuario según el diseño del proyecto antes de poder hacer "login".');
+use Yii;
 
+/**
+ * This is the model class for table "Usuario".
+ *
+ * @property int $idUsuario
+ * @property string $email
+ * @property string $password
+ * @property string $nombre
+ * @property string $apellidos
+ * @property string $rol
+ * @property int $activo
+ * @property int $intentos
+ * @property string|null $tBloqueo
+ * @property string $tRegistro
+ *
+ * @property Cambio[] $cambios
+ * @property Documento[] $documentos
+ * @property EventoCalendario[] $eventoCalendarios
+ * @property GastoMovimiento[] $gastoMovimientos
+ * @property HiloComunicacion[] $hiloComunicacions
+ * @property AcuerdoCustodia[] $idCustodias
+ * @property Mensaje[] $mensajes
+ * @property UsuarioCustodia[] $usuarioCustodia
+ */
 class Usuario extends \yii\db\ActiveRecord
-  implements \yii\web\IdentityInterface
 {
-  
-  //Atributos para almacenar el control de cambio de la posible contraseña.
-  public $password1;
-  public $password2;
-  
-  //--->>>
-  // Métodos necesarios para configurar el modelo respecto de la tabla a la que representa en la base de datos.
-  //--->>>
-  
-  /**
-   * {@inheritdoc}
-   */
-  public static function tableName()
-  {
-    //*** Sustituir "TABLA_USUARIOS" por el nombre correspondiente.
-    return '{{%TABLA_USUARIOS}}';
-  }
-  
-  //PENDIENTE: Método "rules".
-  //PENDIENTE: Método "attributeLabels".
-  //PENDIENTE: Método "scenarios" (opcional).
-  //PENDIENTE: Método "find".
-  
-  //<<<---
-  // Métodos necesarios para configurar el modelo respecto de la tabla a la que representa en la base de datos.
-  //<<<---
-  
-  //--->>>
-  // Métodos necesarios para cumplir con el "IdentityInterface".
-  //--->>>
-  
-  /**
-   * {@inheritdoc}
-   */
-  public static function findIdentity($id)
-  {
-    $model= null;
-    
-    //Programar aquí la carga de un "Usuario" por su clave primaria.
-    if (!empty( $id)) $model= static::findOne( $id);
-    
-    return $model;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public static function findIdentityByAccessToken($token, $type = null)
-  {
-    $model= null;
-    
-    //Programar aquí la carga de un "Usuario" por su "token" de acceso 
-    //el cual puede ser una variante de su clave primaria o similar para
-    //asegurar que sea único en la tabla correspondiente.
-    //*** Sustituir "CAMPO_TOKEN" por el nombre correspondiente.
-    if (!empty( $token)) $model= static::findOne( ['CAMPO_TOKEN'=>$token]);
-    
-    return $model;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public function getId()
-  {
-    //*** Sustituir "CAMPO_CLAVE_PRIMARIA" por el nombre correspondiente.
-    return $this->CAMPO_CLAVE_PRIMARIA;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public function getAuthKey()
-  {
-    //*** Sustituir "CAMPO_CLAVE_AUTORIZACION" por el nombre correspondiente
-    //o generar un resultado en función del campo "CAMPO_CLAVE_PRIMARIA" si
-    //no se implementa un servicio web que necesite mayor seguridad.
-    return $this->CAMPO_CLAVE_AUTORIZACION;
-  }
-  
-  /**
-   * {@inheritdoc}
-   */
-  public function validateAuthKey($authKey)
-  {
-    return $this->getAuthKey() === $authKey;
-  }
-  
-  //<<<---
-  // Métodos necesarios para cumplir con el "IdentityInterface".
-  //<<<---
-  
-  /**
-   * Buscar un modelo "Usuario" por su nombre de usuario o el típico campo
-   * "login" o "email" o similar.
-   *
-   * Este método no pertenece al "IdentityInterface", se introduce para 
-   * delegar el sistema de "login" al "LoginForm".
-   *
-   * @param string $username
-   * @return static|null
-   */
-  public static function findByUsername($username)
-  {
-    $model= null;
-    
-    //Programar aquí la carga de un "Usuario" por su "login" de usuario o similar.
-    //*** Sustituir "CAMPO_LOGIN" por el nombre correspondiente.
-    //*** Descomentar y sustituir "CAMPO_ACTIVO" por el nombre correspondiente
-    //si se utiliza un posible sistema de usuario activo o inactivo.
-    //*** Descomentar y sustituir "CAMPO_BLOQUEADO" por el nombre correspondiente
-    //si se utiliza un posible sistema de usuario bloqueado o no bloqueado.
-    if (!empty( $username)) $model= static::findOne([
-        'CAMPO_LOGIN'=>$username
-      //, 'CAMPO_ACTIVO'=>true
-      //, 'CAMPO_BLOQUEADO'=>false
-    ]);
-    
-    return $model;
-  }
 
-  /**
-   * Validar la contraseña recibida con la que contiene la instancia actual
-   * del modelo de usuario.
-   *
-   * Este método no pertenece al "IdentityInterface", se introduce para 
-   * delegar el sistema de "login" al "LoginForm".
-   *
-   * @param string $password password a validar
-   * @return bool Si la clave es válida para el usuario actual.
-   */
-  public function validatePassword($password)
-  {
-    //*** Sustituir "CAMPO_PASSWORD" por el nombre correspondiente.
-    //*** Si el "CAMPO_PASSWORD" está ofuscado-diversificado por alguna 
-    //función HASH se debe aplicar la función HASH a "$password" antes 
-    //de comparar, o si se usa el sistema "Security" de Yii2, se debe hacer
-    //la comparación usando sus funcionalidades.
-    return ($this->CAMPO_PASSWORD === $password);
-    /*---*-/
-    $hashPassword= ALGUNA_FUNCION_HASH( $password);
-    return ($this->CAMPO_PASSWORD === $hashPassword);
-    //---*/
-    
-  }
-  
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'Usuario';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['tBloqueo'], 'default', 'value' => null],
+            [['rol'], 'default', 'value' => 'invitado'],
+            [['activo'], 'default', 'value' => 1],
+            [['intentos'], 'default', 'value' => 0],
+            [['email', 'password', 'nombre', 'apellidos'], 'required'],
+            [['activo', 'intentos'], 'integer'],
+            [['tBloqueo', 'tRegistro'], 'safe'],
+            [['email', 'password'], 'string', 'max' => 255],
+            [['nombre'], 'string', 'max' => 50],
+            [['apellidos'], 'string', 'max' => 100],
+            [['rol'], 'string', 'max' => 25],
+            [['email'], 'unique'],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'idUsuario' => 'Id Usuario',
+            'email' => 'Email',
+            'password' => 'Password',
+            'nombre' => 'Nombre',
+            'apellidos' => 'Apellidos',
+            'rol' => 'Rol',
+            'activo' => 'Activo',
+            'intentos' => 'Intentos',
+            'tBloqueo' => 'T Bloqueo',
+            'tRegistro' => 'T Registro',
+        ];
+    }
+
+    /**
+     * Gets query for [[Cambios]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getCambios()
+    {
+        return $this->hasMany(Cambio::class, ['idUsuario' => 'idUsuario']);
+    }
+
+    /**
+     * Gets query for [[Documentos]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getDocumentos()
+    {
+        return $this->hasMany(Documento::class, ['idUsuario' => 'idUsuario']);
+    }
+
+    /**
+     * Gets query for [[EventoCalendarios]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getEventoCalendarios()
+    {
+        return $this->hasMany(EventoCalendario::class, ['idUsuario' => 'idUsuario']);
+    }
+
+    /**
+     * Gets query for [[GastoMovimientos]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getGastoMovimientos()
+    {
+        return $this->hasMany(GastoMovimiento::class, ['idUsuario' => 'idUsuario']);
+    }
+
+    /**
+     * Gets query for [[HiloComunicacions]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getHiloComunicacions()
+    {
+        return $this->hasMany(HiloComunicacion::class, ['idUsuario' => 'idUsuario']);
+    }
+
+    /**
+     * Gets query for [[IdCustodias]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getIdCustodias()
+    {
+        return $this->hasMany(AcuerdoCustodia::class, ['idCustodia' => 'idCustodia'])->viaTable('Usuario_Custodia', ['idUsuario' => 'idUsuario']);
+    }
+
+    /**
+     * Gets query for [[Mensajes]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getMensajes()
+    {
+        return $this->hasMany(Mensaje::class, ['emisor' => 'idUsuario']);
+    }
+
+    /**
+     * Gets query for [[UsuarioCustodia]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUsuarioCustodia()
+    {
+        return $this->hasMany(UsuarioCustodia::class, ['idUsuario' => 'idUsuario']);
+    }
+
 }
