@@ -18,7 +18,9 @@ use Yii;
  */
 class UsuarioCustodia extends \yii\db\ActiveRecord
 {
-
+    const ROL_PROGENITOR = 'progenitor';
+    const ROL_TUTOR = 'tutor';
+    const ROL_INVITADO = 'invitado';
 
     /**
      * {@inheritdoc}
@@ -35,11 +37,16 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
     {
         return [
             [['permisos', 'porcentajeGastos'], 'default', 'value' => null],
-            [['rol'], 'default', 'value' => 'invitado'],
+            [['rol'], 'default', 'value' => self::ROL_INVITADO],
             [['idCustodia', 'idUsuario'], 'required'],
             [['idCustodia', 'idUsuario'], 'integer'],
-            [['porcentajeGastos'], 'number'],
+            [['porcentajeGastos'], 'number', 'min' => 0, 'max' => 100],
             [['rol'], 'string', 'max' => 25],
+            [['rol'], 'in', 'range' => [
+                self::ROL_PROGENITOR,
+                self::ROL_TUTOR,
+                self::ROL_INVITADO,
+            ]],
             [['permisos'], 'string', 'max' => 100],
             [['idCustodia', 'idUsuario'], 'unique', 'targetAttribute' => ['idCustodia', 'idUsuario']],
             [['idCustodia'], 'exist', 'skipOnError' => true, 'targetClass' => AcuerdoCustodia::class, 'targetAttribute' => ['idCustodia' => 'idCustodia']],
@@ -53,11 +60,11 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'idCustodia' => 'Id Custodia',
-            'idUsuario' => 'Id Usuario',
-            'rol' => 'Rol',
+            'idCustodia' => 'Acuerdo de Custodia',
+            'idUsuario' => 'Usuario',
+            'rol' => 'Rol en el Acuerdo',
             'permisos' => 'Permisos',
-            'porcentajeGastos' => 'Porcentaje Gastos',
+            'porcentajeGastos' => 'Porcentaje de Gastos (%)',
         ];
     }
 
@@ -80,5 +87,4 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
     }
-
 }

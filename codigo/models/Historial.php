@@ -15,7 +15,8 @@ use Yii;
  */
 class Historial extends \yii\db\ActiveRecord
 {
-
+    const ESTADO_ACTIVO = 'activo';
+    const ESTADO_INACTIVO = 'inactivo';
 
     /**
      * {@inheritdoc}
@@ -32,9 +33,13 @@ class Historial extends \yii\db\ActiveRecord
     {
         return [
             [['ultimaActualizacion'], 'default', 'value' => null],
-            [['estado'], 'default', 'value' => 'activo'],
-            [['ultimaActualizacion'], 'safe'],
+            [['estado'], 'default', 'value' => self::ESTADO_ACTIVO],
+            [['ultimaActualizacion'], 'datetime', 'format' => 'php:Y-m-d H:i:s'],
             [['estado'], 'string', 'max' => 25],
+            [['estado'], 'in', 'range' => [
+                self::ESTADO_ACTIVO,
+                self::ESTADO_INACTIVO,
+            ]],
         ];
     }
 
@@ -46,7 +51,7 @@ class Historial extends \yii\db\ActiveRecord
         return [
             'idHistorial' => 'Id Historial',
             'estado' => 'Estado',
-            'ultimaActualizacion' => 'Ultima Actualizacion',
+            'ultimaActualizacion' => 'Última Actualización',
         ];
     }
 
@@ -59,5 +64,4 @@ class Historial extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Cambio::class, ['idHistorial' => 'idHistorial']);
     }
-
 }

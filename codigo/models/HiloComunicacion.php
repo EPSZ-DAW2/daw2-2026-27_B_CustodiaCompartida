@@ -14,13 +14,21 @@ use Yii;
  * @property int $menor 1 está el menor en el hilo 0 no
  * @property string|null $estado
  *
- * @property AcuerdoCustodia $idCustodia0
- * @property Usuario $idUsuario0
+ * @property AcuerdoCustodia $custodia
+ * @property Usuario $usuario
  * @property Mensaje[] $mensajes
  */
 class HiloComunicacion extends \yii\db\ActiveRecord
 {
+    const ESTADO_ACTIVO = 'activo';
+    const ESTADO_INACTIVO = 'inactivo';
 
+    const TIPO_GENERAL = 'general';
+    const TIPO_URGENTE = 'urgente';
+    const TIPO_GASTOS = 'gastos';
+    const TIPO_CALENDARIO = 'calendario';
+    const TIPO_MEDICO = 'medico';
+    const TIPO_ESCOLAR = 'escolar';
 
     /**
      * {@inheritdoc}
@@ -38,10 +46,23 @@ class HiloComunicacion extends \yii\db\ActiveRecord
         return [
             [['tipo'], 'default', 'value' => null],
             [['menor'], 'default', 'value' => 0],
-            [['estado'], 'default', 'value' => 'activo'],
+            [['estado'], 'default', 'value' => self::ESTADO_ACTIVO],
             [['idCustodia', 'idUsuario'], 'required'],
-            [['idCustodia', 'idUsuario', 'menor'], 'integer'],
+            [['idCustodia', 'idUsuario'], 'integer'],
+            [['menor'], 'boolean'],
             [['tipo', 'estado'], 'string', 'max' => 25],
+            [['estado'], 'in', 'range' => [
+                self::ESTADO_ACTIVO,
+                self::ESTADO_INACTIVO,
+            ]],
+            [['tipo'], 'in', 'range' => [
+                self::TIPO_GENERAL,
+                self::TIPO_URGENTE,
+                self::TIPO_GASTOS,
+                self::TIPO_CALENDARIO,
+                self::TIPO_MEDICO,
+                self::TIPO_ESCOLAR,
+            ]],
             [['idCustodia'], 'exist', 'skipOnError' => true, 'targetClass' => AcuerdoCustodia::class, 'targetAttribute' => ['idCustodia' => 'idCustodia']],
             [['idUsuario'], 'exist', 'skipOnError' => true, 'targetClass' => Usuario::class, 'targetAttribute' => ['idUsuario' => 'idUsuario']],
         ];
@@ -54,30 +75,30 @@ class HiloComunicacion extends \yii\db\ActiveRecord
     {
         return [
             'idHilo' => 'Id Hilo',
-            'idCustodia' => 'Id Custodia',
-            'idUsuario' => 'Id Usuario',
-            'tipo' => 'Tipo',
-            'menor' => 'Menor',
+            'idCustodia' => 'Acuerdo de Custodia',
+            'idUsuario' => 'Creado por',
+            'tipo' => 'Temática / Tipo',
+            'menor' => 'Participa el menor',
             'estado' => 'Estado',
         ];
     }
 
     /**
-     * Gets query for [[IdCustodia0]].
+     * Gets query for [[Custodia]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdCustodia0()
+    public function getCustodia()
     {
         return $this->hasOne(AcuerdoCustodia::class, ['idCustodia' => 'idCustodia']);
     }
 
     /**
-     * Gets query for [[IdUsuario0]].
+     * Gets query for [[Usuario]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdUsuario0()
+    public function getUsuario()
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
     }
@@ -91,5 +112,4 @@ class HiloComunicacion extends \yii\db\ActiveRecord
     {
         return $this->hasMany(Mensaje::class, ['idHilo' => 'idHilo']);
     }
-
 }

@@ -17,12 +17,18 @@ use Yii;
  * @property string|null $fecha
  * @property string|null $categoria
  *
- * @property AcuerdoCustodia $idCustodia0
- * @property Usuario $idUsuario0
+ * @property AcuerdoCustodia $custodia
+ * @property Usuario $usuario
  */
 class GastoMovimiento extends \yii\db\ActiveRecord
 {
-
+    const CATEGORIA_ALIMENTACION = 'alimentacion';
+    const CATEGORIA_ROPA = 'ropa';
+    const CATEGORIA_SALUD = 'salud';
+    const CATEGORIA_EDUCACION = 'educacion';
+    const CATEGORIA_OCIO = 'ocio';
+    const CATEGORIA_EXTRAORDINARIO = 'extraordinario';
+    const CATEGORIA_OTRO = 'otro';
 
     /**
      * {@inheritdoc}
@@ -39,15 +45,26 @@ class GastoMovimiento extends \yii\db\ActiveRecord
     {
         return [
             [['justificante', 'ruta', 'categoria'], 'default', 'value' => null],
-            [['fecha'], 'default', 'value' => 'curdate()'],
+            [['fecha'], 'default', 'value' => function () {
+                return date('Y-m-d');
+            }],
             [['idUsuario', 'idCustodia', 'cantidad', 'concepto'], 'required'],
             [['idUsuario', 'idCustodia'], 'integer'],
             [['justificante'], 'string'],
-            [['cantidad'], 'number'],
-            [['fecha'], 'safe'],
+            [['cantidad'], 'number', 'min' => 0.01],
+            [['fecha'], 'date', 'format' => 'php:Y-m-d'],
             [['ruta'], 'string', 'max' => 255],
             [['concepto'], 'string', 'max' => 150],
             [['categoria'], 'string', 'max' => 25],
+            [['categoria'], 'in', 'range' => [
+                self::CATEGORIA_ALIMENTACION,
+                self::CATEGORIA_ROPA,
+                self::CATEGORIA_SALUD,
+                self::CATEGORIA_EDUCACION,
+                self::CATEGORIA_OCIO,
+                self::CATEGORIA_EXTRAORDINARIO,
+                self::CATEGORIA_OTRO,
+            ]],
             [['idCustodia'], 'exist', 'skipOnError' => true, 'targetClass' => AcuerdoCustodia::class, 'targetAttribute' => ['idCustodia' => 'idCustodia']],
             [['idUsuario'], 'exist', 'skipOnError' => true, 'targetClass' => Usuario::class, 'targetAttribute' => ['idUsuario' => 'idUsuario']],
         ];
@@ -59,36 +76,35 @@ class GastoMovimiento extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'idUsuario' => 'Id Usuario',
-            'idCustodia' => 'Id Custodia',
+            'idUsuario' => 'Pagado por',
+            'idCustodia' => 'Acuerdo de Custodia',
             'idMovimiento' => 'Id Movimiento',
             'justificante' => 'Justificante',
-            'cantidad' => 'Cantidad',
-            'ruta' => 'Ruta',
+            'cantidad' => 'Importe (€)',
+            'ruta' => 'Ruta del Recibo',
             'concepto' => 'Concepto',
             'fecha' => 'Fecha',
-            'categoria' => 'Categoria',
+            'categoria' => 'Categoría',
         ];
     }
 
     /**
-     * Gets query for [[IdCustodia0]].
+     * Gets query for [[Custodia]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdCustodia0()
+    public function getCustodia()
     {
         return $this->hasOne(AcuerdoCustodia::class, ['idCustodia' => 'idCustodia']);
     }
 
     /**
-     * Gets query for [[IdUsuario0]].
+     * Gets query for [[Usuario]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdUsuario0()
+    public function getUsuario()
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
     }
-
 }

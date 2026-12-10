@@ -15,12 +15,16 @@ use Yii;
  * @property string|null $tipo
  * @property string $nombre
  *
- * @property AcuerdoCustodia $idCustodia0
- * @property Usuario $idUsuario0
+ * @property AcuerdoCustodia $custodia
+ * @property Usuario $usuario
  */
 class Documento extends \yii\db\ActiveRecord
 {
-
+    const CATEGORIA_MEDICO = 'medico';
+    const CATEGORIA_ESCOLAR = 'escolar';
+    const CATEGORIA_LEGAL = 'legal';
+    const CATEGORIA_FINANCIERO = 'financiero';
+    const CATEGORIA_OTRO = 'otro';
 
     /**
      * {@inheritdoc}
@@ -40,6 +44,13 @@ class Documento extends \yii\db\ActiveRecord
             [['idUsuario', 'idCustodia', 'ruta', 'nombre'], 'required'],
             [['idUsuario', 'idCustodia'], 'integer'],
             [['categoria'], 'string', 'max' => 25],
+            [['categoria'], 'in', 'range' => [
+                self::CATEGORIA_MEDICO,
+                self::CATEGORIA_ESCOLAR,
+                self::CATEGORIA_LEGAL,
+                self::CATEGORIA_FINANCIERO,
+                self::CATEGORIA_OTRO,
+            ]],
             [['ruta', 'tipo', 'nombre'], 'string', 'max' => 255],
             [['idCustodia'], 'exist', 'skipOnError' => true, 'targetClass' => AcuerdoCustodia::class, 'targetAttribute' => ['idCustodia' => 'idCustodia']],
             [['idUsuario'], 'exist', 'skipOnError' => true, 'targetClass' => Usuario::class, 'targetAttribute' => ['idUsuario' => 'idUsuario']],
@@ -52,34 +63,33 @@ class Documento extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'idUsuario' => 'Id Usuario',
-            'idCustodia' => 'Id Custodia',
+            'idUsuario' => 'Subido por',
+            'idCustodia' => 'Acuerdo de Custodia',
             'idDocumento' => 'Id Documento',
-            'categoria' => 'Categoria',
-            'ruta' => 'Ruta',
-            'tipo' => 'Tipo',
-            'nombre' => 'Nombre',
+            'categoria' => 'Categoría',
+            'ruta' => 'Ruta del Archivo',
+            'tipo' => 'Tipo de Archivo',
+            'nombre' => 'Nombre del Documento',
         ];
     }
 
     /**
-     * Gets query for [[IdCustodia0]].
+     * Gets query for [[Custodia]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdCustodia0()
+    public function getCustodia()
     {
         return $this->hasOne(AcuerdoCustodia::class, ['idCustodia' => 'idCustodia']);
     }
 
     /**
-     * Gets query for [[IdUsuario0]].
+     * Gets query for [[Usuario]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdUsuario0()
+    public function getUsuario()
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
     }
-
 }

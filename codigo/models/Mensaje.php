@@ -20,7 +20,9 @@ use Yii;
  */
 class Mensaje extends \yii\db\ActiveRecord
 {
-
+    const ESTADO_ENVIADO = 'enviado';
+    const ESTADO_RECIBIDO = 'recibido';
+    const ESTADO_VISTO = 'visto';
 
     /**
      * {@inheritdoc}
@@ -37,12 +39,17 @@ class Mensaje extends \yii\db\ActiveRecord
     {
         return [
             [['fVisto', 'contenido'], 'default', 'value' => null],
-            [['estado'], 'default', 'value' => 'enviado'],
+            [['estado'], 'default', 'value' => self::ESTADO_ENVIADO],
             [['idHilo', 'emisor', 'indice'], 'required'],
             [['idHilo', 'emisor', 'indice'], 'integer'],
-            [['fVisto', 'fecha'], 'safe'],
+            [['fVisto', 'fecha'], 'datetime', 'format' => 'php:Y-m-d H:i:s'],
             [['contenido'], 'string'],
             [['estado'], 'string', 'max' => 25],
+            [['estado'], 'in', 'range' => [
+                self::ESTADO_ENVIADO,
+                self::ESTADO_RECIBIDO,
+                self::ESTADO_VISTO,
+            ]],
             [['idHilo', 'indice'], 'unique', 'targetAttribute' => ['idHilo', 'indice']],
             [['emisor'], 'exist', 'skipOnError' => true, 'targetClass' => Usuario::class, 'targetAttribute' => ['emisor' => 'idUsuario']],
             [['idHilo'], 'exist', 'skipOnError' => true, 'targetClass' => HiloComunicacion::class, 'targetAttribute' => ['idHilo' => 'idHilo']],
@@ -55,13 +62,13 @@ class Mensaje extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'idHilo' => 'Id Hilo',
+            'idHilo' => 'Hilo de Comunicación',
             'estado' => 'Estado',
-            'fVisto' => 'F Visto',
+            'fVisto' => 'Fecha de Lectura',
             'emisor' => 'Emisor',
-            'contenido' => 'Contenido',
-            'indice' => 'Indice',
-            'fecha' => 'Fecha',
+            'contenido' => 'Mensaje',
+            'indice' => 'Índice',
+            'fecha' => 'Fecha de Envío',
         ];
     }
 
@@ -84,5 +91,4 @@ class Mensaje extends \yii\db\ActiveRecord
     {
         return $this->hasOne(HiloComunicacion::class, ['idHilo' => 'idHilo']);
     }
-
 }
