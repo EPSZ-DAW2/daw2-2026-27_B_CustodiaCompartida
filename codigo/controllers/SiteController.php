@@ -152,4 +152,19 @@ class SiteController extends Controller
     {
         return $this->render('about');
     }
+
+    public function actionRegistro(): string
+    {
+        return $this->render('registro');
+    }
+
+    public function actionGrupo(): string
+    {
+        return $this->render('grupo');
+    }
+
+    public function actionMenores(): string
+    {
+        return $this->render('menores');
+    }
 }
