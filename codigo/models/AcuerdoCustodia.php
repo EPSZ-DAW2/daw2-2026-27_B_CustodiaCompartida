@@ -16,7 +16,9 @@ use Yii;
  */
 class AcuerdoCustodia extends \yii\db\ActiveRecord
 {
-
+    const ESTADO_PENDIENTE = 'pendiente';
+    const ESTADO_ACTIVO = 'activo';
+    const ESTADO_FINALIZADO = 'finalizado';
 
     /**
      * {@inheritdoc}
@@ -33,13 +35,26 @@ class AcuerdoCustodia extends \yii\db\ActiveRecord
     {
         return [
             [['codInvitacion', 'iban'], 'default', 'value' => null],
-            [['estado'], 'default', 'value' => 'pendiente'],
+            [['estado'], 'default', 'value' => self::ESTADO_PENDIENTE],
             [['cuenta'], 'default', 'value' => 0],
-            [['cuenta'], 'integer'],
-            [['fecha'], 'safe'],
+            [['cuenta'], 'boolean'],
+            [['fecha'], 'datetime', 'format' => 'php:Y-m-d H:i:s'],
             [['codInvitacion'], 'string', 'max' => 20],
             [['estado'], 'string', 'max' => 25],
+            [['estado'], 'in', 'range' => [
+                self::ESTADO_PENDIENTE,
+                self::ESTADO_ACTIVO,
+                self::ESTADO_FINALIZADO,
+            ]],
+            // Limpia espacios y pasa a mayúsculas antes de validar el IBAN
+            [['iban'], 'filter', 'filter' => function ($value) {
+                return $value !== null ? strtoupper(str_replace(' ', '', trim($value))) : null;
+            }],
             [['iban'], 'string', 'max' => 34],
+            [['iban'], 'match', 'pattern' => '/^[A-Z]{2}\d{2}[A-Z0-9]{1,30}$/', 'message' => 'El formato del IBAN no es válido.'],
+            [['iban'], 'required', 'when' => function ($model) {
+                return (bool)$model->cuenta;
+            }, 'message' => 'Si hay cuenta bancaria compartida, el IBAN es obligatorio.'],
             [['codInvitacion'], 'unique'],
         ];
     }
@@ -51,12 +66,11 @@ class AcuerdoCustodia extends \yii\db\ActiveRecord
     {
         return [
             'idCustodia' => 'Id Custodia',
-            'codInvitacion' => 'Cod Invitacion',
+            'codInvitacion' => 'Código de Invitación',
             'estado' => 'Estado',
-            'cuenta' => 'Cuenta',
-            'fecha' => 'Fecha',
-            'iban' => 'Iban',
+            'cuenta' => 'Cuenta Compartida',
+            'fecha' => 'Fecha de Creación',
+            'iban' => 'IBAN',
         ];
     }
-
 }

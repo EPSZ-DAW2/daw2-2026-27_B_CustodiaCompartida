@@ -23,7 +23,7 @@ use Yii;
  */
 class Menor extends \yii\db\ActiveRecord
 {
-
+    const GRUPOS_SANGUINEOS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
     /**
      * {@inheritdoc}
@@ -42,12 +42,14 @@ class Menor extends \yii\db\ActiveRecord
             [['fNacimiento', 'gSanguineo', 'espMedicas', 'dEscolares', 'cntEmergencia'], 'default', 'value' => null],
             [['activo'], 'default', 'value' => 1],
             [['idCustodia', 'nombre', 'apellidos'], 'required'],
-            [['idCustodia', 'activo'], 'integer'],
-            [['fNacimiento'], 'safe'],
+            [['idCustodia'], 'integer'],
+            [['activo'], 'boolean'],
+            [['fNacimiento'], 'date', 'format' => 'php:Y-m-d'],
             [['espMedicas', 'dEscolares', 'cntEmergencia'], 'string'],
             [['nombre'], 'string', 'max' => 50],
             [['apellidos'], 'string', 'max' => 100],
             [['gSanguineo'], 'string', 'max' => 5],
+            [['gSanguineo'], 'in', 'range' => self::GRUPOS_SANGUINEOS],
             [['idCustodia'], 'exist', 'skipOnError' => true, 'targetClass' => AcuerdoCustodia::class, 'targetAttribute' => ['idCustodia' => 'idCustodia']],
         ];
     }
@@ -59,15 +61,15 @@ class Menor extends \yii\db\ActiveRecord
     {
         return [
             'idMenor' => 'Id Menor',
-            'idCustodia' => 'Id Custodia',
+            'idCustodia' => 'Acuerdo de Custodia',
             'nombre' => 'Nombre',
             'apellidos' => 'Apellidos',
-            'fNacimiento' => 'F Nacimiento',
-            'gSanguineo' => 'G Sanguineo',
-            'espMedicas' => 'Esp Medicas',
-            'dEscolares' => 'D Escolares',
+            'fNacimiento' => 'Fecha de Nacimiento',
+            'gSanguineo' => 'Grupo Sanguíneo',
+            'espMedicas' => 'Especificaciones Médicas',
+            'dEscolares' => 'Datos Escolares',
             'activo' => 'Activo',
-            'cntEmergencia' => 'Cnt Emergencia',
+            'cntEmergencia' => 'Contacto de Emergencia',
         ];
     }
 
@@ -90,5 +92,4 @@ class Menor extends \yii\db\ActiveRecord
     {
         return $this->hasOne(AcuerdoCustodia::class, ['idCustodia' => 'idCustodia']);
     }
-
 }
