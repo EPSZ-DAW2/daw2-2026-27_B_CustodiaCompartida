@@ -17,17 +17,25 @@ use Yii;
  * @property string $fCreacion
  * @property string|null $fInicio
  *
- * @property Actividad $actividade
+ * @property Actividad $actividad
  * @property Cita $cita
- * @property Menor $idCustodia0
- * @property Usuario $idUsuario0
+ * @property Menor $menor
+ * @property Usuario $usuario
  * @property Intercambio $intercambio
  * @property Turno $turno
- * @property Vacaciones $vacacione
+ * @property Vacaciones $vacaciones
  */
 class EventoCalendario extends \yii\db\ActiveRecord
 {
+    const TIPO_VACACIONES = 'vacaciones';
+    const TIPO_TURNO = 'turno';
+    const TIPO_INTERCAMBIO = 'intercambio';
+    const TIPO_CITA = 'cita';
+    const TIPO_ACTIVIDAD = 'actividad';
 
+    const APROBACION_APROBADO = 'aprobado';
+    const APROBACION_DENEGADO = 'denegado';
+    const APROBACION_ESPERA = 'espera';
 
     /**
      * {@inheritdoc}
@@ -46,8 +54,20 @@ class EventoCalendario extends \yii\db\ActiveRecord
             [['aprobacion', 'fAprobacion', 'fInicio'], 'default', 'value' => null],
             [['idCustodia', 'idMenor', 'idUsuario', 'tipo'], 'required'],
             [['idCustodia', 'idMenor', 'idUsuario'], 'integer'],
-            [['fAprobacion', 'fCreacion', 'fInicio'], 'safe'],
+            [['fAprobacion', 'fCreacion', 'fInicio'], 'datetime', 'format' => 'php:Y-m-d H:i:s'],
             [['tipo', 'aprobacion'], 'string', 'max' => 25],
+            [['tipo'], 'in', 'range' => [
+                self::TIPO_VACACIONES,
+                self::TIPO_TURNO,
+                self::TIPO_INTERCAMBIO,
+                self::TIPO_CITA,
+                self::TIPO_ACTIVIDAD,
+            ]],
+            [['aprobacion'], 'in', 'range' => [
+                self::APROBACION_APROBADO,
+                self::APROBACION_DENEGADO,
+                self::APROBACION_ESPERA,
+            ]],
             [['idCustodia', 'idMenor'], 'exist', 'skipOnError' => true, 'targetClass' => Menor::class, 'targetAttribute' => ['idCustodia' => 'idCustodia', 'idMenor' => 'idMenor']],
             [['idUsuario'], 'exist', 'skipOnError' => true, 'targetClass' => Usuario::class, 'targetAttribute' => ['idUsuario' => 'idUsuario']],
         ];
@@ -60,23 +80,23 @@ class EventoCalendario extends \yii\db\ActiveRecord
     {
         return [
             'idEvento' => 'Id Evento',
-            'idCustodia' => 'Id Custodia',
-            'idMenor' => 'Id Menor',
-            'idUsuario' => 'Id Usuario',
-            'tipo' => 'Tipo',
-            'aprobacion' => 'Aprobacion',
-            'fAprobacion' => 'F Aprobacion',
-            'fCreacion' => 'F Creacion',
-            'fInicio' => 'F Inicio',
+            'idCustodia' => 'Acuerdo de Custodia',
+            'idMenor' => 'Menor',
+            'idUsuario' => 'Creado por',
+            'tipo' => 'Tipo de Evento',
+            'aprobacion' => 'Estado de Aprobación',
+            'fAprobacion' => 'Fecha de Aprobación',
+            'fCreacion' => 'Fecha de Creación',
+            'fInicio' => 'Fecha de Inicio',
         ];
     }
 
     /**
-     * Gets query for [[Actividade]].
+     * Gets query for [[Actividad]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getActividade()
+    public function getActividad()
     {
         return $this->hasOne(Actividad::class, ['idEvento' => 'idEvento']);
     }
@@ -92,21 +112,21 @@ class EventoCalendario extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[IdCustodia0]].
+     * Gets query for [[Menor]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdCustodia0()
+    public function getMenor()
     {
         return $this->hasOne(Menor::class, ['idCustodia' => 'idCustodia', 'idMenor' => 'idMenor']);
     }
 
     /**
-     * Gets query for [[IdUsuario0]].
+     * Gets query for [[Usuario]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdUsuario0()
+    public function getUsuario()
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
     }
@@ -132,13 +152,12 @@ class EventoCalendario extends \yii\db\ActiveRecord
     }
 
     /**
-     * Gets query for [[Vacacione]].
+     * Gets query for [[Vacaciones]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getVacacione()
+    public function getVacaciones()
     {
         return $this->hasOne(Vacaciones::class, ['idEvento' => 'idEvento']);
     }
-
 }

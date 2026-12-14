@@ -15,13 +15,17 @@ use Yii;
  * @property string|null $tipo
  * @property string|null $contenido
  *
- * @property AcuerdoCustodia $idCustodia0
- * @property Historial $idHistorial0
- * @property Usuario $idUsuario0
+ * @property AcuerdoCustodia $custodia
+ * @property Historial $historial
+ * @property Usuario $usuario
  */
 class Cambio extends \yii\db\ActiveRecord
 {
-
+    const TIPO_CREACION = 'creacion';
+    const TIPO_MODIFICACION = 'modificacion';
+    const TIPO_ELIMINACION = 'eliminacion';
+    const TIPO_APROBACION = 'aprobacion';
+    const TIPO_DENEGACION = 'denegacion';
 
     /**
      * {@inheritdoc}
@@ -40,9 +44,16 @@ class Cambio extends \yii\db\ActiveRecord
             [['tipo', 'contenido'], 'default', 'value' => null],
             [['idUsuario', 'idCustodia', 'idHistorial'], 'required'],
             [['idUsuario', 'idCustodia', 'idHistorial'], 'integer'],
-            [['tiempo'], 'safe'],
+            [['tiempo'], 'datetime', 'format' => 'php:Y-m-d H:i:s'],
             [['contenido'], 'string'],
             [['tipo'], 'string', 'max' => 25],
+            [['tipo'], 'in', 'range' => [
+                self::TIPO_CREACION,
+                self::TIPO_MODIFICACION,
+                self::TIPO_ELIMINACION,
+                self::TIPO_APROBACION,
+                self::TIPO_DENEGACION,
+            ]],
             [['idCustodia'], 'exist', 'skipOnError' => true, 'targetClass' => AcuerdoCustodia::class, 'targetAttribute' => ['idCustodia' => 'idCustodia']],
             [['idHistorial'], 'exist', 'skipOnError' => true, 'targetClass' => Historial::class, 'targetAttribute' => ['idHistorial' => 'idHistorial']],
             [['idUsuario'], 'exist', 'skipOnError' => true, 'targetClass' => Usuario::class, 'targetAttribute' => ['idUsuario' => 'idUsuario']],
@@ -55,44 +66,43 @@ class Cambio extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'idUsuario' => 'Id Usuario',
+            'idUsuario' => 'Usuario',
             'idCambio' => 'Id Cambio',
-            'idCustodia' => 'Id Custodia',
-            'idHistorial' => 'Id Historial',
-            'tiempo' => 'Tiempo',
-            'tipo' => 'Tipo',
-            'contenido' => 'Contenido',
+            'idCustodia' => 'Acuerdo de Custodia',
+            'idHistorial' => 'Historial',
+            'tiempo' => 'Fecha y Hora',
+            'tipo' => 'Tipo de Cambio',
+            'contenido' => 'Detalle del Cambio',
         ];
     }
 
     /**
-     * Gets query for [[IdCustodia0]].
+     * Gets query for [[Custodia]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdCustodia0()
+    public function getCustodia()
     {
         return $this->hasOne(AcuerdoCustodia::class, ['idCustodia' => 'idCustodia']);
     }
 
     /**
-     * Gets query for [[IdHistorial0]].
+     * Gets query for [[Historial]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdHistorial0()
+    public function getHistorial()
     {
         return $this->hasOne(Historial::class, ['idHistorial' => 'idHistorial']);
     }
 
     /**
-     * Gets query for [[IdUsuario0]].
+     * Gets query for [[Usuario]].
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getIdUsuario0()
+    public function getUsuario()
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
     }
-
 }
