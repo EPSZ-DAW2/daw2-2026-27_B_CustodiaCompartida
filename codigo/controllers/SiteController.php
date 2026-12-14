@@ -167,4 +167,9 @@ class SiteController extends Controller
     {
         return $this->render('menores');
     }
+
+    public function actionCalendario(): string
+    {
+        return $this->render('calendario');
+    }
 }
