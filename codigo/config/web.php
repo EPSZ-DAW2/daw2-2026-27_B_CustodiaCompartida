@@ -42,6 +42,12 @@ $config = [
             //--'identityClass' => \app\models\User::class,
             'identityClass' => \app\models\Usuario::class,
             'enableAutoLogin' => true,
+            'on afterLogin' => function ($event) {
+                $id = \app\models\UsuarioCustodia::obtenerCustodiasPorUsuario($event->identity->getId());
+                if($id) {
+                    Yii::$app->session->set('idCustodia', (int) $id);
+                }
+            }
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',

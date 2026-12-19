@@ -79,7 +79,7 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                     <li><h6 class="dropdown-header">Rol: <?= Html::encode(ucfirst($user->rol)) ?></h6></li>
                     <li><a class="dropdown-item" href="<?= Url::to(['site/grupo']) ?>"><i class="bi bi-plus-circle me-2"></i>Crear / Unirse a Acuerdo</a></li>
-                    <li><a class="dropdown-item" href="<?= Url::to(['site/menores']) ?>"><i class="bi bi-people me-2"></i>Menores y Responsables</a></li>
+                    <li><a class="dropdown-item" href="<?= Url::to(['menor/menores']) ?>"><i class="bi bi-people me-2"></i>Menores y Responsables</a></li>
                     <li><a class="dropdown-item" href="<?= Url::to(['site/perfil']) ?>"><i class="bi bi-gear me-2"></i>Mi Perfil</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>

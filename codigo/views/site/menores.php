@@ -12,7 +12,20 @@ $this->title = 'Menores y Responsables del Acuerdo';
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <h1 class="h3 fw-bold mb-0">Menores y Responsables</h1>
-            <span class="badge bg-success-subtle text-success border border-success-subtle">Estado: Activo</span>
+            <?php if(!empty($datosAcuerdo)):?>
+                <?php
+                    $color = match ($datosAcuerdo['estado']) {
+                        'activo' => 'success',
+                        'pendiente' => 'warning',
+                        'finalizado' => 'danger',
+                        default => 'secondary',
+                    };
+                ?>
+
+                <span class="badge bg-<?= $color ?>-subtle text-<?= $color ?>-emphasis border border-<?= $color ?>-subtle">
+                    Estado: <?= Html::encode(ucfirst((string) $datosAcuerdo['estado'])) ?>
+                </span>
+            <?php endif?>
         </div>
         <?php if(!empty($datosAcuerdo)):?>
             <p class="text-muted small mb-0">
@@ -205,8 +218,8 @@ $this->title = 'Menores y Responsables del Acuerdo';
                                 <option value="B-">B-</option>
                                 <option value="AB+">AB+</option>
                                 <option value="AB-">AB-</option>
-                                <option value="0+">0+</option>
-                                <option value="0-">0-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
                             </select>
                         </div>
                     </div>

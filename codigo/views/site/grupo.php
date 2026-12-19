@@ -1,6 +1,8 @@
 <?php
 /** @var yii\web\View $this */
-use yii\helpers\Url;
+/** @var app\models\CrearAcuerdoForm $crear */
+/** @var app\models\UnirseAcuerdoForm $unirse */
+use yii\bootstrap5\ActiveForm;
 
 $this->title = 'Acuerdo de Custodia';
 ?>
@@ -24,38 +26,35 @@ $this->title = 'Acuerdo de Custodia';
                 </div>
             </div>
 
-            <form action="<?= Url::to(['site/dashboard']) ?>" method="get">
-                <input type="hidden" name="r" value="site/dashboard">
+            <?php
+                $form = ActiveForm::begin([
+                    'id' => 'crear-acuerdo-form',
+                    'action' => ['acuerdo-custodia/crear'],
+                    'enableClientValidation' => false,
+                ]);
 
-                <div class="row g-2 mb-3">
-                    <div class="col-4">
-                        <label class="form-label small fw-semibold">Tu porcentaje de gastos *</label>
-                        <div class="input-group input-group-sm">
-                            <input type="number" class="form-control" value="50" min="0" max="100">
-                            <span class="input-group-text">%</span>
-                        </div>
-                    </div>
-                </div>
+                echo $form->field($crear, 'porcentajeGastos', [
+                    'inputTemplate' => '<div class="input-group input-group-sm" style="max-width: 100px;">{input}<span class="input-group-text">%</span></div>',
+                    'errorOptions' => ['class' => 'invalid-feedback d-block'],
+                ])->input('number', ['min' => 0, 'max' => 100]);
 
-                <div class="mb-3 form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="cuenta-conjunta">
-                    <label class="form-check-label small" for="cuenta-conjunta">Disponemos de cuenta bancaria conjunta para los menores</label>
-                </div>
+                echo $form->field($crear, 'cuentaConjunta')->checkbox([
+                    'switch' => true,
+                ]);
 
-                <div class="mb-3">
-                    <label class="form-label small text-muted">IBAN de la cuenta conjunta (opcional)</label>
-                    <input type="text" class="form-control form-control-sm" placeholder="ES00 0000 0000 00 0000000000">
-                </div>
+                echo $form->field($crear, 'iban')->textInput([
+                    'placeholder' => 'ES0000000000000000000000',
+                    'maxlength' => 30,
+                ])->hint('ES seguido de 22 dígitos (sin espacios)');
+            ?>
 
-                <div class="bg-light rounded p-3 mb-3 border text-center">
-                    <span class="d-block small text-muted mb-1">Código para compartir:</span>
-                    <code class="fs-5 fw-bold text-primary">COD-8492-X7</code>
-                </div>
+            <p class="small text-muted">Al crear el acuerdo se generará el código para compartir.</p>
 
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-primary">Crear acuerdo y entrar al panel</button>
-                </div>
-            </form>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">Crear acuerdo</button>
+            </div>
+
+            <?php ActiveForm::end(); ?>
         </div>
     </div>
 
@@ -76,18 +75,27 @@ $this->title = 'Acuerdo de Custodia';
                 Introduce el código facilitado por el otro progenitor o responsable para unirte a ese acuerdo.
             </p>
 
-            <form action="<?= Url::to(['site/dashboard']) ?>" method="get" class="my-auto">
-                <input type="hidden" name="r" value="site/dashboard">
+            <?php
+                $form = ActiveForm::begin([
+                    'id' => 'unirse-acuerdo-form',
+                    'action' => ['acuerdo-custodia/unirse'],
+                    'options' => ['class' => 'flex-grow-1 d-flex flex-column'],
+                ]);
 
-                <div class="mb-4">
-                    <label for="codigo-invitacion" class="form-label small fw-semibold">Código de invitación *</label>
-                    <input type="text" class="form-control form-control-lg text-center text-uppercase fw-bold" id="codigo-invitacion" placeholder="COD-8492-X7" required>
-                </div>
+                echo $form->field($unirse, 'codigoInvitacion', [
+                    'options' => ['class' => 'my-auto'],
+                ])->textInput([
+                    'class' => 'form-control form-control-lg text-center text-uppercase fw-bold',
+                    'placeholder' => 'CUST-0000',
+                    'maxlength' => 10,
+                ]);
+            ?>
 
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-success">Validar código y unirme</button>
-                </div>
-            </form>
+            <div class="d-grid pt-3">
+                <button type="submit" class="btn btn-success">Validar código y unirme</button>
+            </div>
+
+            <?php ActiveForm::end(); ?>
         </div>
     </div>
 </div>
