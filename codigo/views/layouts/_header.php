@@ -24,16 +24,16 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
             'options' => ['class' => 'navbar-nav me-auto mb-2 mb-xl-0'],
             'items' => [
                 ['label' => 'Inicio', 'url' => ['site/index']],
+                ['label' => 'Funcionalidades', 'url' => ['site/funcionalidades']],
+                ['label' => 'Seguridad y Privacidad', 'url' => ['site/privacidad']],
+                ['label' => 'Ayuda / FAQ', 'url' => ['site/ayuda']],
                 ['label' => 'Contacto', 'url' => ['site/contact']],
             ]
         ]);
         ?>
-        <div class="d-flex align-items-center gap-2 mt-2 mt-xl-0">
+        <div class="d-flex align-items-center mt-2 mt-xl-0">
             <a href="<?= Url::to(['site/login']) ?>" class="btn btn-sm btn-outline-primary px-3">
                 Iniciar Sesión
-            </a>
-            <a href="<?= Url::to(['site/registro']) ?>" class="btn btn-sm btn-primary px-3">
-                Registrarse
             </a>
         </div>
         <?php
