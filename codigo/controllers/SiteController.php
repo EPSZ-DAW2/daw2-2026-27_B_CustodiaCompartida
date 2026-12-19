@@ -216,10 +216,10 @@ class SiteController extends Controller
     {
         return $this->render('menores');
     }
-
-    public function actionCalendario(): string
+    
+    public function actionDocumentos(): string
     {
-        return $this->render('calendario');
+        return $this->render('documentos');
     }
 
     public function actionDocumentos(): string

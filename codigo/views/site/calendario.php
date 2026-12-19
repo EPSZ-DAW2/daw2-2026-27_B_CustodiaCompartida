@@ -1,12 +1,99 @@
 <?php
 /** @var yii\web\View $this */
+/** @var app\models\EventoCalendario[] $eventos */
+/** @var app\models\EventoCalendario[] $pendientes */
+/** @var app\models\EventoCalendario[] $proximos */
+/** @var app\models\Menor[] $menores */
+/** @var app\models\Usuario[] $usuarios */
+/** @var int $idCustodia */
+/** @var int $mes */
+/** @var int $anio */
+/** @var array $filtros */
+
+use app\models\EventoCalendario;
+use yii\bootstrap5\Html;
 use yii\helpers\Url;
 
 $this->title = 'Calendario Compartido';
+
+// colores y etiquetas por tipo de evento
+$tipoMeta = [
+    EventoCalendario::TIPO_TURNO => ['label' => 'Turno', 'colorClass' => 'text-primary', 'style' => ''],
+    EventoCalendario::TIPO_INTERCAMBIO => ['label' => 'Intercambio', 'colorClass' => 'text-success', 'style' => ''],
+    EventoCalendario::TIPO_VACACIONES => ['label' => 'Vacaciones', 'colorClass' => 'text-info', 'style' => ''],
+    EventoCalendario::TIPO_CITA => ['label' => 'Cita', 'colorClass' => 'text-danger', 'style' => ''],
+    EventoCalendario::TIPO_ACTIVIDAD => ['label' => 'Actividad', 'colorClass' => '', 'style' => 'color: #E67E22;'],
+];
+
+// Agrupar eventos por día (año-mes-dia)
+$eventosPorDia = [];
+foreach ($eventos as $ev) {
+    if ($ev->fInicio) {
+        $fechaKey = date('Y-m-d', strtotime($ev->fInicio));
+        $eventosPorDia[$fechaKey][] = $ev;
+    }
+}
+
+// calculos de mes actual para la cuadricula
+$mesesEs = [
+    1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril',
+    5 => 'Mayo', 6 => 'Junio', 7 => 'Julio', 8 => 'Agosto',
+    9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre'
+];
+$primerDiaMes = sprintf('%04d-%02d-01', $anio, $mes);
+$timestampInicio = strtotime($primerDiaMes);
+$diasEnMes = (int) date('t', $timestampInicio);
+$diaSemanaInicio = (int) date('N', $timestampInicio); // 1 (lunes) .. 7 (domingo)
+$hoy = date('Y-m-d');
+
+$mesAnt = $mes - 1;
+$anioAnt = $anio;
+if ($mesAnt < 1) {
+    $mesAnt = 12;
+    $anioAnt--;
+}
+$mesSig = $mes + 1;
+$anioSig = $anio;
+if ($mesSig > 12) {
+    $mesSig = 1;
+    $anioSig++;
+}
+$diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAnt)));
 ?>
 
+<!-- Formato del PDF -->
+<style>
+@media print {
+    @page {
+        size: landscape;
+        margin: 8mm;
+    }
+
+    body {
+        zoom: 0.95;
+    }
+
+    header, footer, .modal, .breadcrumb, .btn-group, #tabsVistaCalendario, .d-print-none {
+        display: none !important;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+
+    table {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+</style>
 <!-- Cabecera de la página -->
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 d-print-none">
     <div>
         <div class="d-flex align-items-center gap-2 mb-1">
             <h1 class="h3 fw-bold mb-0">Calendario Compartido</h1>
@@ -14,7 +101,7 @@ $this->title = 'Calendario Compartido';
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn btn-outline-danger btn-sm px-3" title="Exportar vista filtrada a PDF">
+        <button type="button" class="btn btn-outline-danger btn-sm px-3" title="Exportar vista filtrada a PDF" onclick="window.print()">
             <i class="bi bi-file-earmark-pdf me-1"></i> Exportar calendario a PDF
         </button>
         <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalProponerCambio">
@@ -24,68 +111,82 @@ $this->title = 'Calendario Compartido';
 </div>
 
 <!-- Filtro por menor, tipo de evento, rango de fechas y progenitor -->
-<div class="card card-soft p-3 mb-4">
-    <div class="row g-2 align-items-end small">
+<div class="card card-soft p-3 mb-4 d-print-none">
+    <form method="get" action="<?= Url::to(['calendario/index']) ?>" class="row g-2 align-items-end small">
+        <input type="hidden" name="r" value="calendario/index">
+        <input type="hidden" name="mes" value="<?= $mes ?>">
+        <input type="hidden" name="anio" value="<?= $anio ?>">
+
         <div class="col-6 col-md-2">
             <label class="form-label fw-semibold text-muted mb-1">Menor</label>
-            <select class="form-select form-select-sm">
-                <option selected>Pepio Nieto Ramos</option>
+            <select name="idMenor" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                <?php foreach ($menores as $m): ?>
+                    <option value="<?= $m->idMenor ?>" <?= ($filtros['idMenor'] == $m->idMenor) ? 'selected' : '' ?>>
+                        <?= Html::encode($m->nombre . ' ' . ($m->apellidos ?? '')) ?>
+                    </option>
+                <?php endforeach; ?>
             </select>
         </div>
 
         <div class="col-6 col-md-3">
             <label class="form-label fw-semibold text-muted mb-1">Tipo de evento</label>
-            <select class="form-select form-select-sm">
-                <option selected>Todos los tipos</option>
-                <option>Turno de custodia</option>
-                <option>Intercambio / Entrega</option>
-                <option>Vacaciones</option>
-                <option>Cita médica / escolar</option>
-                <option>Actividad extraescolar</option>
+            <select name="tipo" class="form-select form-select-sm">
+                <option value="">Todos los tipos</option>
+                <?php foreach ($tipoMeta as $clave => $meta): ?>
+                    <option value="<?= $clave ?>" <?= ($filtros['tipo'] === $clave) ? 'selected' : '' ?>>
+                        <?= Html::encode($meta['label']) ?>
+                    </option>
+                <?php endforeach; ?>
             </select>
         </div>
 
         <div class="col-6 col-md-2">
             <label class="form-label fw-semibold text-muted mb-1">Desde</label>
-            <input type="date" class="form-control form-control-sm" value="2026-12-01">
+            <input type="date" name="desde" class="form-control form-control-sm" value="<?= Html::encode($filtros['desde']) ?>">
         </div>
 
         <div class="col-6 col-md-2">
             <label class="form-label fw-semibold text-muted mb-1">Hasta</label>
-            <input type="date" class="form-control form-control-sm" value="2026-12-31">
+            <input type="date" name="hasta" class="form-control form-control-sm" value="<?= Html::encode($filtros['hasta']) ?>">
         </div>
 
         <div class="col-8 col-md-2">
             <label class="form-label fw-semibold text-muted mb-1">Progenitor / Responsable</label>
-            <select class="form-select form-select-sm">
-                <option selected>Todos</option>
-                <option>Lucía Ramos Carrión</option>
-                <option>Manuel Nieto Prieto</option>
-                <option>Susana Carrión (Responsable)</option>
+            <select name="idUsuario" class="form-select form-select-sm">
+                <option value="">Todos</option>
+                <?php foreach ($usuarios as $u): ?>
+                    <option value="<?= $u->idUsuario ?>" <?= ($filtros['idUsuario'] == $u->idUsuario) ? 'selected' : '' ?>>
+                        <?= Html::encode($u->nombre . ' ' . $u->apellidos) ?>
+                    </option>
+                <?php endforeach; ?>
             </select>
         </div>
 
-        <div class="col-4 col-md-1 text-end">
-            <a href="<?= Url::to(['site/calendario']) ?>" class="btn btn-sm btn-light border w-100" title="Limpiar filtros" aria-label="Limpiar filtros">
+        <div class="col-4 col-md-1 d-flex gap-1">
+            <button type="submit" class="btn btn-sm btn-primary flex-grow-1" title="Filtrar">
+                <i class="bi bi-funnel"></i>
+            </button>
+            <a href="<?= Url::to(['calendario/index']) ?>" class="btn btn-sm btn-light border" title="Limpiar filtros" aria-label="Limpiar filtros">
                 <i class="bi bi-arrow-counterclockwise"></i>
             </a>
         </div>
-    </div>
+    </form>
 </div>
 
 <div class="row g-4">
-    <!-- Calendario mensual, semanal y diario mediante código de colores -->
+    <!-- Calendario mensual, semanal y diario -->
     <div class="col-lg-8">
         <div class="card card-soft p-4">
-            <!-- Selector de formato temporal -->
+            <!-- Selector de mes y formato temporal -->
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div class="btn-group btn-group-sm">
-                    <button type="button" class="btn btn-light border"><i class="bi bi-chevron-left"></i></button>
-                    <button type="button" class="btn btn-light border fw-semibold">Este mes</button>
-                    <button type="button" class="btn btn-light border"><i class="bi bi-chevron-right"></i></button>
+                    <a href="<?= Url::to(['calendario/index', 'mes' => $mesAnt, 'anio' => $anioAnt]) ?>" class="btn btn-light border"><i class="bi bi-chevron-left"></i></a>
+                    <a href="<?= Url::to(['calendario/index', 'mes' => (int)date('n'), 'anio' => (int)date('Y')]) ?>" class="btn btn-light border fw-semibold">Este mes</a>
+                    <a href="<?= Url::to(['calendario/index', 'mes' => $mesSig, 'anio' => $anioSig]) ?>" class="btn btn-light border"><i class="bi bi-chevron-right"></i></a>
                 </div>
 
-                <h2 class="h5 fw-bold mb-0">Diciembre 2026</h2>
+                <h2 class="h5 fw-bold mb-0"><?= $mesesEs[$mes] . ' ' . $anio ?></h2>
 
                 <ul class="nav nav-pills nav-fill bg-light p-1 rounded border small" id="tabsVistaCalendario" role="tablist">
                     <li class="nav-item" role="presentation">
@@ -101,7 +202,7 @@ $this->title = 'Calendario Compartido';
             </div>
 
             <div class="tab-content">
-                <!-- Opción de vista mensual -->
+                <!-- Opción de vista Mensual -->
                 <div class="tab-pane fade show active" id="vista-mensual" role="tabpanel">
                     <div class="table-responsive">
                         <table class="table table-bordered align-top mb-0" style="table-layout: fixed; min-width: 600px;">
@@ -117,223 +218,123 @@ $this->title = 'Calendario Compartido';
                                 </tr>
                             </thead>
                             <tbody class="small">
-                                <!-- Semana 1 -->
-                                <tr style="height: 86px;">
-                                    <td class="bg-light text-muted p-1">30</td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">1</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">2</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">3</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">4</div></td>
-                                    <td class="p-1 bg-light-subtle"><div class="fw-semibold mb-1">5</div></td>
-                                    <td class="p-1 bg-light-subtle"><div class="fw-semibold mb-1">6</div></td>
-                                </tr>
+                                <?php
+                                $diaActual = 1;
+                                $diaSig = 1;
+                                $totalCeldas = (int) (ceil(($diaSemanaInicio - 1 + $diasEnMes) / 7) * 7);
 
-                                <!-- Semana 2 -->
-                                <tr style="height: 86px;">
-                                    <td class="p-1"><div class="fw-semibold mb-1">7</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">8</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">9</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">10</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">11</div></td>
-                                    <td class="p-1 bg-light-subtle"><div class="fw-semibold mb-1">12</div></td>
-                                    <td class="p-1 bg-light-subtle"><div class="fw-semibold mb-1">13</div></td>
-                                </tr>
+                                for ($celda = 1; $celda <= $totalCeldas; $celda++):
+                                    if ($celda % 7 === 1): ?>
+                                        <tr style="height: 86px;">
+                                    <?php endif;
 
-                                <!-- Semana 3 -->
-                                <tr style="height: 86px;">
-                                    <td class="p-1 border-primary border-2 bg-primary-subtle bg-opacity-10">
-                                        <div class="d-flex justify-content-between align-items-center mb-1">
-                                            <span class="badge bg-primary">14</span>
-                                            <span class="text-primary fw-semibold" style="font-size: 0.7rem;">Hoy</span>
-                                        </div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100" title="17:00 Turno: Manuel Nieto Prieto">
-                                                <i class="bi bi-square-fill text-primary me-1"></i>17:00 Turno: Manuel
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">15</div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100">
-                                                <i class="bi bi-square-fill text-primary me-1"></i>Turno: Manuel
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">16</div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100" title="09:30 Revisión con el pediatra (Centro de salud)">
-                                                <i class="bi bi-square-fill text-danger me-1"></i>09:30 Pediatra
-                                            </div>
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100">
-                                                <i class="bi bi-square-fill text-primary me-1"></i>Turno: Manuel
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">17</div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100" title="18:00 - 19:00 Actividad: deporte">
-                                                <i class="bi bi-square-fill me-1" style="color: #E67E22;"></i>18:00 Baloncesto
-                                            </div>
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100">
-                                                <i class="bi bi-square-fill text-primary me-1"></i>Turno: Manuel
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">18</div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100" title="Fin turno Manuel 17:00">
-                                                <i class="bi bi-square-fill text-primary me-1"></i>Hasta 17:00 Manuel
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1 bg-light-subtle">
-                                        <div class="fw-semibold mb-1">19</div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100" title="10:00 Intercambio (En espera) - Receptor: Lucía Ramos">
-                                                <i class="bi bi-square-fill text-success me-1"></i>10:00 Entrega
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1 bg-light-subtle"><div class="fw-semibold mb-1">20</div></td>
-                                </tr>
+                                    $esFinSemana = ($celda % 7 === 6 || $celda % 7 === 0);
 
-                                <!-- Semana 4 -->
-                                <tr style="height: 86px;">
-                                    <td class="p-1"><div class="fw-semibold mb-1">21</div></td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">22</div></td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">23</div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100" title="10:00 Vacaciones en Zamora">
-                                                <i class="bi bi-square-fill text-info me-1"></i>9:00 Vacaciones (Valencia)
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">24</div>
-                                        <div class="d-flex flex-column align-items-start gap-1">
-                                            <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100">
-                                                <i class="bi bi-square-fill text-info me-1"></i>22:00 Fin de vacaciones (Valencia)
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">25</div>
-                                    </td>
-                                    <td class="p-1 bg-light-subtle">
-                                        <div class="fw-semibold mb-1">26</div>
-                                    </td>
-                                    <td class="p-1 bg-light-subtle">
-                                        <div class="fw-semibold mb-1">27</div>
-                                    </td>
-                                </tr>
+                                    if ($celda < $diaSemanaInicio):
+                                        $numAnt = $diasMesAnt - ($diaSemanaInicio - $celda - 1); ?>
+                                        <td class="bg-light text-muted p-1"><?= $numAnt ?></td>
+                                    <?php elseif ($diaActual > $diasEnMes): ?>
+                                        <td class="bg-light text-muted p-1"><?= $diaSig++ ?></td>
+                                    <?php else:
+                                        $fechaStr = sprintf('%04d-%02d-%02d', $anio, $mes, $diaActual);
+                                        $esHoy = ($fechaStr === $hoy);
+                                        $tdClass = $esHoy
+                                            ? 'p-1 border-primary border-2 bg-primary-subtle bg-opacity-10'
+                                            : ($esFinSemana ? 'p-1 bg-light-subtle' : 'p-1');
+                                        ?>
+                                        <td class="<?= $tdClass ?>">
+                                            <?php if ($esHoy): ?>
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="badge bg-primary"><?= $diaActual ?></span>
+                                                    <span class="text-primary fw-semibold" style="font-size: 0.7rem;">Hoy</span>
+                                                </div>
+                                            <?php else: ?>
+                                                <div class="fw-semibold mb-1"><?= $diaActual ?></div>
+                                            <?php endif; ?>
 
-                                <!-- Semana 5 -->
-                                <tr style="height: 86px;">
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">28</div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">29</div>
-                                    </td>
-                                    <td class="p-1">
-                                        <div class="fw-semibold mb-1">30</div>
-                                    </td>
-                                    <td class="p-1"><div class="fw-semibold mb-1">31</div></td>
-                                    <td class="bg-light text-muted p-1">1</td>
-                                    <td class="bg-light text-muted p-1">2</td>
-                                    <td class="bg-light text-muted p-1">3</td>
-                                </tr>
+                                            <div class="d-flex flex-column align-items-start gap-1">
+                                                <?php if (!empty($eventosPorDia[$fechaStr])): ?>
+                                                    <?php foreach ($eventosPorDia[$fechaStr] as $ev):
+                                                        $meta = $tipoMeta[$ev->tipo] ?? ['label' => ucfirst($ev->tipo), 'colorClass' => 'text-secondary', 'style' => ''];
+                                                        $hora = $ev->fInicio ? date('H:i', strtotime($ev->fInicio)) : '';
+                                                        $nombreUsuario = $ev->usuario ? $ev->usuario->nombre : '';
+                                                        ?>
+                                                        <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100"
+                                                             title="<?= Html::encode($hora . ' ' . $meta['label'] . ' - ' . $nombreUsuario) ?>">
+                                                            <i class="bi bi-square-fill <?= $meta['colorClass'] ?> me-1" style="<?= $meta['style'] ?>"></i>
+                                                            <?= Html::encode(trim($hora . ' ' . $meta['label'])) ?>
+                                                        </div>
+                                                    <?php endforeach; ?>
+                                                <?php endif; ?>
+                                            </div>
+                                        </td>
+                                        <?php $diaActual++;
+                                    endif;
+
+                                    if ($celda % 7 === 0): ?>
+                                        </tr>
+                                    <?php endif;
+                                endfor; ?>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- Opción de vista semanal -->
+                <!-- Vista Semanal (para ver la lista de eventos del rango filtrado) -->
                 <div class="tab-pane fade" id="vista-semanal" role="tabpanel">
                     <div class="d-flex flex-column gap-2 small">
-                        <div class="p-3 border rounded bg-primary-subtle bg-opacity-10 border-primary">
-                            <div class="d-flex justify-content-between fw-bold mb-2">
-                                <span class="text-primary">Lunes 14 Dic · Hoy</span>
-                                <span class="badge bg-light text-dark border"><i class="bi bi-square-fill text-primary me-1"></i>Inicio Turno de Manuel (17:00 h)</span>
-                            </div>
-                            <div class="text-muted">Encargado: <strong>Manuel</strong></div>
-                        </div>
-
-                        <div class="p-3 border rounded bg-light">
-                            <div class="d-flex justify-content-between fw-bold mb-1">
-                                <span>Martes 15 Dic</span>
-                                <span class="badge bg-light text-dark border"><i class="bi bi-square-fill text-primary me-1"></i>Turno de Manuel</span>
-                            </div>
-                            <div class="text-muted">Sin eventos extraordinarios registrados.</div>
-                        </div>
-
-                        <div class="p-3 border rounded">
-                            <div class="d-flex justify-content-between fw-bold mb-2">
-                                <span>Miércoles 16 Dic</span>
-                                <span class="badge bg-light text-dark border"><i class="bi bi-square-fill text-primary me-1"></i>Turno de Manuel</span>
-                            </div>
-                            <div class="p-2 rounded bg-light text-dark border d-flex justify-content-between align-items-center">
-                                <span><i class="bi bi-square-fill text-danger me-1"></i><strong>09:30 h</strong> · Revisión con el pediatra (Pepio)</span>
-                                <span>Lugar: Centro de salud</span>
-                            </div>
-                        </div>
-
-                        <div class="p-3 border rounded">
-                            <div class="d-flex justify-content-between fw-bold mb-2">
-                                <span>Jueves 17 Dic</span>
-                                <span class="badge bg-light text-dark border"><i class="bi bi-square-fill text-primary me-1"></i>Turno de Manuel</span>
-                            </div>
-                            <div class="p-2 rounded bg-light text-dark border d-flex justify-content-between align-items-center">
-                                <span><i class="bi bi-square-fill me-1" style="color: #E67E22;"></i><strong>18:00 - 19:00 h</strong> · Actividad: Baloncesto (Pepio)</span>
-                            </div>
-                        </div>
-
-                        <div class="p-3 border rounded bg-light">
-                            <div class="d-flex justify-content-between fw-bold mb-1">
-                                <span>Viernes 18 Dic</span>
-                                <span class="badge bg-light text-dark border"><i class="bi bi-square-fill text-primary me-1"></i>Inicio Turno de Lucía (17:00 h)</span>
-                            </div>
-                            <div class="text-muted">Finaliza el turno de Manuel a las 17:00 h.</div>
-                        </div>
-
-                        <div class="p-3 border rounded">
-                            <div class="d-flex justify-content-between fw-bold mb-2">
-                                <span>Sábado 19 Dic</span>
-                                <span class="badge bg-warning text-dark">Pendiente de aprobación</span>
-                            </div>
-                            <div class="p-2 rounded bg-light text-dark border d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                <span><i class="bi bi-square-fill text-success me-1"></i><strong>10:00 h</strong> · Intercambio (Receptor: <strong>Lucía Ramos Carrión</strong>)</span>
-                                <span class="text-dark">Lista: <em>Mochila, ropa de abrigo</em></span>
-                            </div>
-                        </div>
+                        <?php if (empty($eventos)): ?>
+                            <div class="p-3 border rounded text-muted text-center">No hay eventos en el rango seleccionado.</div>
+                        <?php else: ?>
+                            <?php foreach ($eventos as $ev):
+                                $meta = $tipoMeta[$ev->tipo] ?? ['label' => ucfirst($ev->tipo), 'colorClass' => 'text-secondary', 'style' => ''];
+                                ?>
+                                <div class="p-3 border rounded bg-light">
+                                    <div class="d-flex justify-content-between fw-bold mb-1">
+                                        <span><?= $ev->fInicio ? date('d/m/Y H:i', strtotime($ev->fInicio)) : 'Sin fecha' ?></span>
+                                        <span class="badge bg-white text-dark border">
+                                            <i class="bi bi-square-fill <?= $meta['colorClass'] ?> me-1" style="<?= $meta['style'] ?>"></i>
+                                            <?= Html::encode($meta['label']) ?>
+                                        </span>
+                                    </div>
+                                    <div class="text-muted">
+                                        Menor: <strong><?= $ev->menor ? Html::encode($ev->menor->nombre) : '-' ?></strong> ·
+                                        Creado por: <strong><?= $ev->usuario ? Html::encode($ev->usuario->nombre) : '-' ?></strong> ·
+                                        Estado: <strong><?= Html::encode(ucfirst($ev->aprobacion ?? 'espera')) ?></strong>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
 
-                <!-- Opción de vista diaria -->
+                <!-- Vista Diaria (para ver los eventos de hoy) -->
                 <div class="tab-pane fade" id="vista-diaria" role="tabpanel">
                     <div class="border rounded p-3 bg-light mb-3 d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="fw-bold">Lunes, 14 de diciembre de 2026</div>
-                        </div>
+                        <div class="fw-bold">Hoy, <?= date('d/m/Y') ?></div>
                     </div>
-
                     <div class="list-group small">
-                        <div class="list-group-item d-flex gap-3 py-3">
-                            <div class="fw-bold text-muted" style="min-width: 85px;">17:00 h</div>
-                            <div class="flex-fill">
-                                <span class="badge bg-light text-dark border mb-1"><i class="bi bi-square-fill text-primary me-1"></i>Turno</span>
-                                <div class="fw-semibold">Inicio de turno de custodia</div>
-                                <div class="text-muted">
-                                    Encargado: <strong>Manuel</strong> · Finaliza el viernes 18/12/2026 a las 17:00 h.
+                        <?php if (empty($eventosPorDia[$hoy])): ?>
+                            <div class="list-group-item text-muted text-center py-3">No hay eventos registrados para hoy.</div>
+                        <?php else: ?>
+                            <?php foreach ($eventosPorDia[$hoy] as $ev):
+                                $meta = $tipoMeta[$ev->tipo] ?? ['label' => ucfirst($ev->tipo), 'colorClass' => 'text-secondary', 'style' => ''];
+                                ?>
+                                <div class="list-group-item d-flex gap-3 py-3">
+                                    <div class="fw-bold text-muted" style="min-width: 85px;">
+                                        <?= $ev->fInicio ? date('H:i', strtotime($ev->fInicio)) . ' h' : '--:--' ?>
+                                    </div>
+                                    <div class="flex-fill">
+                                        <span class="badge bg-light text-dark border mb-1">
+                                            <i class="bi bi-square-fill <?= $meta['colorClass'] ?> me-1" style="<?= $meta['style'] ?>"></i>
+                                            <?= Html::encode($meta['label']) ?>
+                                        </span>
+                                        <div class="fw-semibold">Menor: <?= $ev->menor ? Html::encode($ev->menor->nombre) : '-' ?></div>
+                                        <div class="text-muted">Propuesto por: <strong><?= $ev->usuario ? Html::encode($ev->usuario->nombre) : '-' ?></strong></div>
+                                    </div>
                                 </div>
-                                <span class="badge bg-success-subtle text-success mt-1">Aprobado</span>
-                            </div>
-                        </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -341,107 +342,104 @@ $this->title = 'Calendario Compartido';
             <!-- Leyenda de códigos de colores -->
             <div class="d-flex flex-wrap align-items-center gap-2 border-top pt-3 mt-3 small">
                 <span class="text-muted fw-semibold me-1">Leyenda:</span>
-                <span class="badge bg-light text-dark border px-2 py-1">
-                    <i class="bi bi-square-fill text-primary me-1"></i> Turno
-                </span>
-                <span class="badge bg-light text-dark border px-2 py-1">
-                    <i class="bi bi-square-fill text-success me-1"></i> Intercambio
-                </span>
-                <span class="badge bg-light text-dark border px-2 py-1">
-                    <i class="bi bi-square-fill text-info me-1"></i> Vacaciones
-                </span>
-                <span class="badge bg-light text-dark border px-2 py-1">
-                    <i class="bi bi-square-fill text-danger me-1"></i> Cita
-                </span>
-                <span class="badge bg-light text-dark border px-2 py-1">
-                    <i class="bi bi-square-fill me-1" style="color: #E67E22;"></i> Actividad
-                </span>
+                <?php foreach ($tipoMeta as $meta): ?>
+                    <span class="badge bg-light text-dark border px-2 py-1">
+                        <i class="bi bi-square-fill <?= $meta['colorClass'] ?> me-1" style="<?= $meta['style'] ?>"></i>
+                        <?= Html::encode($meta['label']) ?>
+                    </span>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
 
-    <!-- Propuestas pendientes -->
+    <!-- Propuestas pendientes y Próximos eventos -->
     <div class="col-lg-4">
         <div class="d-flex flex-column gap-4">
 
             <!-- Bandeja de propuestas pendientes -->
-            <div class="card card-soft p-4">
+            <div class="card card-soft p-4 d-print-none">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <h2 class="h6 fw-bold mb-0">Propuestas Pendientes</h2>
-                    <span class="badge bg-light text-muted border rounded-pill">1 en espera</span>
+                    <span class="badge bg-light text-muted border rounded-pill"><?= count($pendientes) ?> en espera</span>
                 </div>
                 <p class="text-muted small mb-3">Eventos que requieren aprobación</p>
 
                 <div class="d-flex flex-column gap-2">
-                    <div class="p-3 rounded bg-light border">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="badge bg-white text-dark border"><i class="bi bi-square-fill text-success me-1"></i>Intercambio</span>
-                            <span class="text-muted small">19 Dic 2026 · 10:00 h</span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-start gap-2 mt-2">
-                            <div class="small">
-                                <div class="fw-semibold text-dark">Entrega de Pepio Nieto</div>
-                                <div class="text-muted">Propuesto por <strong>Manuel</strong></div>
-                                <div class="text-muted mt-1">
-                                    <i class="bi bi-backpack me-1"></i>Lista: Mochila, ropa de abrigo
+                    <?php if (empty($pendientes)): ?>
+                        <div class="p-3 rounded bg-light border small text-muted text-center">No hay propuestas pendientes.</div>
+                    <?php else: ?>
+                        <?php foreach ($pendientes as $p):
+                            $meta = $tipoMeta[$p->tipo] ?? ['label' => ucfirst($p->tipo), 'colorClass' => 'text-secondary', 'style' => ''];
+                            ?>
+                            <div class="p-3 rounded bg-light border">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge bg-white text-dark border">
+                                        <i class="bi bi-square-fill <?= $meta['colorClass'] ?> me-1" style="<?= $meta['style'] ?>"></i>
+                                        <?= Html::encode($meta['label']) ?>
+                                    </span>
+                                    <span class="text-muted small">
+                                        <?= $p->fInicio ? date('d/m/Y H:i', strtotime($p->fInicio)) : 'Sin fecha' ?>
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-start gap-2 mt-2">
+                                    <div class="small">
+                                        <div class="fw-semibold text-dark">
+                                            <?= $p->menor ? Html::encode($p->menor->nombre) : 'Menor' ?>
+                                        </div>
+                                        <div class="text-muted">
+                                            Propuesto por <strong><?= $p->usuario ? Html::encode($p->usuario->nombre) : '-' ?></strong>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-1 flex-shrink-0">
+                                        <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'aprobar'], 'post', ['class' => 'd-inline']) ?>
+                                        <button type="submit" class="btn btn-sm btn-success" title="Aceptar propuesta">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                        <?= Html::endForm() ?>
+
+                                        <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'denegar'], 'post', ['class' => 'd-inline']) ?>
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Rechazar propuesta">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                        <?= Html::endForm() ?>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="d-flex gap-1 flex-shrink-0">
-                                <button type="button" class="btn btn-sm btn-success" title="Aceptar propuesta" aria-label="Aceptar propuesta">
-                                    <i class="bi bi-check-lg"></i>
-                                </button>
-                                <button type="button" class="btn btn-sm btn-danger" title="Rechazar propuesta" aria-label="Rechazar propuesta">
-                                    <i class="bi bi-x-lg"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
 
-            <!-- Próximos eventos en el calendario -->
+            <!-- Proximos eventos aprobados -->
             <div class="card card-soft p-4">
                 <h2 class="h6 fw-bold mb-3">Próximos Eventos</h2>
 
                 <div class="d-flex flex-column gap-3 small">
-                    <div class="d-flex align-items-start gap-3 border-bottom pb-2">
-                        <div class="bg-light border rounded p-2 text-center fw-bold text-dark" style="min-width: 48px;">
-                            <div class="text-muted" style="font-size: 0.7rem;">DIC</div>
-                            <div class="fs-6 lh-1">16</div>
-                        </div>
-                        <div>
-                            <div class="fw-semibold text-dark">
-                                <i class="bi bi-square-fill text-danger me-1"></i>Revisión con el pediatra (09:30 h)
+                    <?php if (empty($proximos)): ?>
+                        <div class="text-muted text-center">No hay próximos eventos aprobados.</div>
+                    <?php else: ?>
+                        <?php foreach ($proximos as $pr):
+                            $meta = $tipoMeta[$pr->tipo] ?? ['label' => ucfirst($pr->tipo), 'colorClass' => 'text-secondary', 'style' => ''];
+                            $ts = $pr->fInicio ? strtotime($pr->fInicio) : time();
+                            ?>
+                            <div class="d-flex align-items-start gap-3 border-bottom pb-2">
+                                <div class="bg-light border rounded p-2 text-center fw-bold text-dark" style="min-width: 48px;">
+                                    <div class="text-muted text-uppercase" style="font-size: 0.7rem;"><?= substr($mesesEs[(int)date('n', $ts)], 0, 3) ?></div>
+                                    <div class="fs-6 lh-1"><?= date('d', $ts) ?></div>
+                                </div>
+                                <div>
+                                    <div class="fw-semibold text-dark">
+                                        <i class="bi bi-square-fill <?= $meta['colorClass'] ?> me-1" style="<?= $meta['style'] ?>"></i>
+                                        <?= Html::encode($meta['label']) ?> (<?= date('H:i', $ts) ?> h)
+                                    </div>
+                                    <div class="text-muted">
+                                        <?= $pr->menor ? Html::encode($pr->menor->nombre) : '-' ?> ·
+                                        <?= $pr->usuario ? Html::encode($pr->usuario->nombre) : '-' ?>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="text-muted">Lugar: Centro de salud · Pepio</div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-start gap-3 border-bottom pb-2">
-                        <div class="bg-light border rounded p-2 text-center fw-bold text-dark" style="min-width: 48px;">
-                            <div class="text-muted" style="font-size: 0.7rem;">DIC</div>
-                            <div class="fs-6 lh-1">17</div>
-                        </div>
-                        <div>
-                            <div class="fw-semibold text-dark">
-                                <i class="bi bi-square-fill me-1" style="color: #E67E22;"></i>Actividad: Baloncesto (18:00 - 19:00 h)
-                            </div>
-                            <div class="text-muted">Pepio Nieto Ramos</div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-start gap-3">
-                        <div class="bg-light border rounded p-2 text-center fw-bold text-dark" style="min-width: 48px;">
-                            <div class="text-muted" style="font-size: 0.7rem;">DIC</div>
-                            <div class="fs-6 lh-1">18</div>
-                        </div>
-                        <div>
-                            <div class="fw-semibold text-dark">
-                                <i class="bi bi-square-fill text-primary me-1"></i>Inicio Turno de Lucía (17:00 h)
-                            </div>
-                            <div class="text-muted">Finaliza el turno de Manuel · Pepio</div>
-                        </div>
-                    </div>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -457,24 +455,27 @@ $this->title = 'Calendario Compartido';
                 <h5 class="modal-title fw-bold">Proponer Cambio o Nuevo Evento</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <form action="<?= Url::to(['site/calendario']) ?>" method="get">
-                <input type="hidden" name="r" value="site/calendario">
+            <?= Html::beginForm(['calendario/crear'], 'post') ?>
                 <div class="modal-body">
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Tipo de evento *</label>
-                            <select class="form-select">
-                                <option value="turno">Turno de custodia</option>
-                                <option value="intercambio">Intercambio / Entrega</option>
-                                <option value="vacaciones">Vacaciones</option>
-                                <option value="cita">Cita médica / escolar</option>
-                                <option value="actividad">Actividad extraescolar</option>
+                            <select name="tipo" class="form-select" required>
+                                <option value="<?= EventoCalendario::TIPO_TURNO ?>">Turno de custodia</option>
+                                <option value="<?= EventoCalendario::TIPO_INTERCAMBIO ?>">Intercambio / Entrega</option>
+                                <option value="<?= EventoCalendario::TIPO_VACACIONES ?>">Vacaciones</option>
+                                <option value="<?= EventoCalendario::TIPO_CITA ?>">Cita médica / escolar</option>
+                                <option value="<?= EventoCalendario::TIPO_ACTIVIDAD ?>">Actividad extraescolar</option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Menor asociado *</label>
-                            <select class="form-select">
-                                <option selected>Pepio Nieto Ramos</option>
+                            <select name="idMenor" class="form-select" required>
+                                <?php foreach ($menores as $m): ?>
+                                    <option value="<?= $m->idMenor ?>">
+                                        <?= Html::encode($m->nombre . ' ' . ($m->apellidos ?? '')) ?>
+                                    </option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
                     </div>
@@ -482,39 +483,19 @@ $this->title = 'Calendario Compartido';
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Fecha y hora de inicio *</label>
-                            <input type="datetime-local" class="form-control">
+                            <input type="datetime-local" name="fInicio" class="form-control" required>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Fecha y hora de fin</label>
-                            <input type="datetime-local" class="form-control">
+                            <input type="datetime-local" name="fFin" class="form-control">
                         </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Encargado / Receptor</label>
-                            <select class="form-select">
-                                <option>Lucía Ramos Carrión</option>
-                                <option>Manuel Nieto Prieto</option>
-                                <option>Susana Carrión González (Responsable)</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Lugar / Tipo de actividad</label>
-                            <input type="text" class="form-control">
-                        </div>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">Información adicional</label>
-                        <textarea class="form-control" rows="2"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-primary">Enviar propuesta</button>
                 </div>
-            </form>
+            <?= Html::endForm() ?>
         </div>
     </div>
 </div>

@@ -42,7 +42,7 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
             'options' => ['class' => 'navbar-nav me-auto mb-2 mb-xl-0'],
             'items' => [
                 ['label' => 'Panel', 'url' => ['site/dashboard']],
-                ['label' => 'Calendario', 'url' => ['site/calendario']],
+                ['label' => 'Calendario', 'url' => ['calendario/index']],
                 ['label' => 'Entregas', 'url' => ['site/entregas']],
                 ['label' => 'Gastos', 'url' => ['site/gastos']],
                 ['label' => 'Mensajes', 'url' => ['site/mensajes']],
