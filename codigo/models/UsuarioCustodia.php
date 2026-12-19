@@ -87,4 +87,23 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
     }
+
+    public static function obtenerCustodiasPorUsuario(int $userId){
+        return self::find()
+            ->select('idCustodia')
+            ->where(['idUsuario'=>$userId])
+            ->scalar();
+    }
+
+    public static function responsablesCustodia(int $idCustodia){
+        return self::find()
+            ->alias('uc')
+            ->select(['u.email','u.nombre','u.apellidos',
+                      'uc.rol','uc.permisos','uc.porcentajeGastos'])
+            ->from(['uc'=>'usuario_custodia'])
+            ->innerJoin('usuario u', 'u.idUsuario=uc.idUsuario')
+            ->where(['uc.idCustodia'=>$idCustodia])
+            ->asArray()
+            ->all();
+    }
 }

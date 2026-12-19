@@ -1,5 +1,9 @@
 <?php
 /** @var yii\web\View $this */
+/** @var app\models\LoginForm $model */
+
+use yii\bootstrap5\ActiveForm;
+use yii\helpers\Html;
 use yii\helpers\Url;
 
 $this->title = 'Iniciar Sesión';
@@ -13,40 +17,52 @@ $this->title = 'Iniciar Sesión';
                 <p class="text-muted small">Introduce tus credenciales para acceder a tu espacio</p>
             </div>
 
-            <!-- Alerta visual de bloqueo por intentos fallidos
-            <div class="alert alert-danger d-flex align-items-start small py-2" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2 mt-1"></i>
-                <div>
-                    <strong>Inicio de sesión bloqueados temporalmente:</strong> Has superado el límite de intentos fallidos. Inténtalo dentro de unos minutos.
-                </div>
-            </div>-->
-
-            <form action="<?= Url::to(['site/grupo']) ?>" method="get">
-                <input type="hidden" name="r" value="site/grupo">
-
-                <div class="mb-3">
-                    <label for="login-email" class="form-label small fw-semibold">Correo electrónico</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
-                        <input type="email" class="form-control" id="login-email" placeholder="nombre@ejemplo.com" required>
-                    </div>
-                </div>
+            <?php $form = ActiveForm::begin([
+                'id' => 'login-form',
+                'method' => 'post',
+                'fieldConfig' => [
+                    'template' => "{label}\n{input}\n{error}",
+                    'labelOptions' => ['class' => 'form-label small fw-semibold'],
+                    'errorOptions' => ['class' => 'invalid-feedback d-block small'],
+                ],
+            ]); ?>
 
                 <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <label for="login-pass" class="form-label small fw-semibold mb-1">Contraseña</label>
-                        <a href="#" class="small text-decoration-none">¿Olvidaste tu contraseña?</a>
-                    </div>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-key text-muted"></i></span>
-                        <input type="password" class="form-control" id="login-pass" placeholder="••••••••" required>
-                    </div>
+                    <?= $form->field($model, 'email', [
+                        'options' => ['class' => 'mb-0'],
+                        'template' => '{label}<div class="input-group"><span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>{input}</div>{error}',
+                    ])->input('email', [
+                        'class' => 'form-control',
+                        'placeholder' => 'nombre@ejemplo.com',
+                        'autofocus' => true,
+                        'required' => true,
+                    ])->label('Correo electrónico') ?>
                 </div>
+
+                <div class="mb-3">
+                    <?= $form->field($model, 'password', [
+                        'options' => ['class' => 'mb-0'],
+                        'template' => '<div class="d-flex justify-content-between align-items-center">{label}<a href="#" class="small text-decoration-none">¿Olvidaste tu contraseña?</a></div><div class="input-group"><span class="input-group-text bg-light"><i class="bi bi-key text-muted"></i></span>{input}</div>{error}',
+                        'labelOptions' => ['class' => 'form-label small fw-semibold mb-1'],
+                    ])->passwordInput([
+                        'class' => 'form-control',
+                        'placeholder' => '••••••••',
+                        'required' => true,
+                    ])->label('Contraseña') ?>
+                </div>
+
+                <?= $form->field($model, 'rememberMe')->checkbox([
+                    'template' => "<div class=\"form-check mb-3\">{input} {label}</div>\n{error}",
+                ])->label('Recordarme en este equipo', ['class' => 'form-check-label small']) ?>
 
                 <div class="d-grid mb-3">
-                    <button type="submit" class="btn btn-primary py-2 fw-semibold">Entrar a mi espacio</button>
+                    <?= Html::submitButton('Entrar a mi espacio', [
+                        'class' => 'btn btn-primary py-2 fw-semibold',
+                        'name' => 'login-button',
+                    ]) ?>
                 </div>
-            </form>
+
+            <?php ActiveForm::end(); ?>
 
             <div class="text-center border-top pt-3 small">
                 <span class="text-muted">¿Aún no tienes cuenta?</span>
