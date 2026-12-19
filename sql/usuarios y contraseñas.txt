@@ -1,0 +1,5 @@
+'juanpl@gmail.com' > 'admin123',
+'luciarc@gmail.com' > 'lucia123',
+'manuelnp@gmail.com' > 'manuel123',
+'susanacg@gmail.com' > 'susana123',
+'pedrofc@gmail.com' > 'pedro123',
