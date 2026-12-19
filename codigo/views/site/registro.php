@@ -1,5 +1,9 @@
 <?php
 /** @var yii\web\View $this */
+/** @var app\models\Usuario $model */
+
+use yii\bootstrap5\ActiveForm;
+use yii\helpers\Html;
 use yii\helpers\Url;
 
 $this->title = 'Registro de Usuario';
@@ -13,42 +17,60 @@ $this->title = 'Registro de Usuario';
                 <p class="text-muted small">Regístrate como progenitor o responsable autorizado</p>
             </div>
 
-            <form action="<?= Url::to(['site/grupo']) ?>" method="get">
-                <input type="hidden" name="r" value="site/grupo">
+            <?php $form = ActiveForm::begin([
+                'id' => 'registro-form',
+                'method' => 'post',
+                'fieldConfig' => [
+                    'template' => "{label}\n{input}\n{error}",
+                    'labelOptions' => ['class' => 'form-label small fw-semibold'],
+                    'errorOptions' => ['class' => 'invalid-feedback d-block small'],
+                ],
+            ]); ?>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label for="reg-nombre" class="form-label small fw-semibold">Nombre *</label>
-                        <input type="text" class="form-control" id="reg-nombre" placeholder="Ej. Laura" required>
+                        <?= $form->field($model, 'nombre')->textInput([
+                            'placeholder' => 'Ej. Laura',
+                            'required' => true,
+                        ])->label('Nombre *') ?>
                     </div>
                     <div class="col-md-6">
-                        <label for="reg-apellidos" class="form-label small fw-semibold">Apellidos *</label>
-                        <input type="text" class="form-control" id="reg-apellidos" placeholder="Ej. García López" required>
+                        <?= $form->field($model, 'apellidos')->textInput([
+                            'placeholder' => 'Ej. García López',
+                            'required' => true,
+                        ])->label('Apellidos *') ?>
                     </div>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-7">
-                        <label for="reg-email" class="form-label small fw-semibold">Correo electrónico *</label>
-                        <input type="email" class="form-control" id="reg-email" placeholder="nombre@ejemplo.com" required>
+                        <?= $form->field($model, 'email')->input('email', [
+                            'placeholder' => 'nombre@ejemplo.com',
+                            'required' => true,
+                        ])->label('Correo electrónico *') ?>
                     </div>
                 </div>
 
                 <div class="row g-3 mb-3">
                     <div class="col-md-6">
-                        <label for="reg-pass" class="form-label small fw-semibold">Contraseña *</label>
-                        <input type="password" class="form-control" id="reg-pass" required>
+                        <?= $form->field($model, 'password1')->passwordInput([
+                            'required' => true,
+                        ])->label('Contraseña *') ?>
                     </div>
                     <div class="col-md-6">
-                        <label for="reg-pass-repeat" class="form-label small fw-semibold">Repetir contraseña *</label>
-                        <input type="password" class="form-control" id="reg-pass-repeat" required>
+                        <?= $form->field($model, 'password2')->passwordInput([
+                            'required' => true,
+                        ])->label('Repetir contraseña *') ?>
                     </div>
                 </div>
 
                 <div class="d-grid mb-3">
-                    <button type="submit" class="btn btn-primary py-2 fw-semibold">Crear cuenta</button>
+                    <?= Html::submitButton('Crear cuenta', [
+                        'class' => 'btn btn-primary py-2 fw-semibold',
+                    ]) ?>
                 </div>
-            </form>
+
+            <?php ActiveForm::end(); ?>
 
             <div class="text-center border-top pt-3 small">
                 <span class="text-muted">¿Ya tienes una cuenta?</span>

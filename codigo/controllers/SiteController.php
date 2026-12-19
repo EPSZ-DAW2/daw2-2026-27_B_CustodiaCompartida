@@ -7,10 +7,12 @@ namespace app\controllers;
 use Yii;
 use app\models\ContactForm;
 use app\models\LoginForm;
+use app\models\Usuario;
+use yii\base\Security; 
+/*Se usará el hasheo de contraseñas mediante Bcrypt, que implementa Yii para gestionar las credenciales*/
 use yii\captcha\CaptchaAction;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
-use yii\base\Security;
 use yii\mail\MailerInterface;
 use yii\web\Controller;
 use yii\web\ErrorAction;
@@ -31,15 +33,15 @@ class SiteController extends Controller
     /**
      * {@inheritdoc}
      */
+    
     public function behaviors(): array
     {
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['logout'],
+                'only' => ['logout', 'grupo', 'menores', 'calendario'],
                 'rules' => [
                     [
-                        'actions' => ['logout'],
                         'allow' => true,
                         'roles' => ['@'],
                     ],
@@ -89,13 +91,13 @@ class SiteController extends Controller
     public function actionLogin(): Response|string
     {
         if (!Yii::$app->user->isGuest) {
-            return $this->goHome();
+            return $this->redirect(['site/grupo']);
         }
 
         $model = new LoginForm($this->security);
 
         if ($model->load($this->request->post()) && $model->login()) {
-            return $this->goBack();
+            return $this->redirect(['site/grupo']);
         }
 
         $model->password = '';
@@ -116,10 +118,49 @@ class SiteController extends Controller
     }
 
     /**
+     * Registrarse.
+     *
+     * @return Response|string
+     */
+
+    public function actionRegistro(): Response|string
+    {
+        if (!Yii::$app->user->isGuest) {
+            return $this->redirect(['site/grupo']);
+        }
+
+        $model = new Usuario();
+
+        if ($model->load($this->request->post())) {
+            $model->rol = Usuario::ROL_PROGENITOR;
+            $model->activo = 1;
+            $model->intentos = 0;
+
+            if (!empty($model->password1)) {
+                $model->setPassword($model->password1);
+            }
+
+            if ($model->save()) {
+                Yii::$app->user->login($model, 3600 * 24 * 30);
+                Yii::$app->session->setFlash('success', '¡Cuenta creada correctamente!');
+                return $this->redirect(['site/grupo']);
+            }
+        }
+
+        $model->password1 = '';
+        $model->password2 = '';
+
+        return $this->render('registro', ['model' => $model]);
+    }
+
+
+
+    /**
      * Displays contact page.
      *
      * @return Response|string
      */
+    
     public function actionContact(): Response|string
     {
         $model = new ContactForm();
@@ -134,13 +175,26 @@ class SiteController extends Controller
         if ($contact) {
             Yii::$app->session->setFlash(
                 'success',
-                'Thank you for contacting us. We will respond to you as soon as possible.',
+                'Gracias por contactar con nosotros. Te responderemos lo antes posible.',
             );
 
             return $this->refresh();
         }
 
         return $this->render('contact', ['model' => $model]);
+    }
+
+    public function actionCambiarAcuerdo(){
+        //obtenemos la opcion del cuestionario
+        $idCustodia=Yii::$app->request->post('idCustodia');
+
+        if($idCustodia!==null){
+            //en caso de que exista guardamos en sesion
+            Yii::$app->session->set('idCustodia',(int)$idCustodia);
+        }
+
+        //redirigimos a la misma página
+        return $this->redirect(Yii::$app->request->referrer ?: ['menor/obtener-menores']);
     }
 
     /**
@@ -151,11 +205,6 @@ class SiteController extends Controller
     public function actionAbout(): string
     {
         return $this->render('about');
-    }
-
-    public function actionRegistro(): string
-    {
-        return $this->render('registro');
     }
 
     public function actionGrupo(): string

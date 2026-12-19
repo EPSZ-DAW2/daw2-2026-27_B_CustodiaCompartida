@@ -73,4 +73,21 @@ class AcuerdoCustodia extends \yii\db\ActiveRecord
             'iban' => 'IBAN',
         ];
     }
+
+    public static function obtenerDatosCustodia(int $idUsuario,int $idCustodia): array{
+        if($idUsuario==0 && $idCustodia){
+            return [];
+        }
+
+        //en base al usuario y la custodia obtenemos los datos correspondientes
+        return self::find()
+            ->alias('ac')
+            ->select(['ac.codInvitacion','ac.cuenta','ac.iban'])
+            ->from(['ac'=>'acuerdo_custodia'])
+            ->innerJoin('usuario_custodia uc','uc.idCustodia=ac.idCustodia')
+            ->where(['uc.idUsuario'=>$idUsuario,
+                     'ac.idCustodia'=>$idCustodia,])
+            ->asArray()
+            ->one();
+    }
 }
