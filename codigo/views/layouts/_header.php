@@ -9,6 +9,7 @@ use yii\helpers\Url;
 $isGuest = Yii::$app->user->isGuest;
 /** @var \app\models\Usuario|null $user */
 $user = $isGuest ? null : Yii::$app->user->identity;
+$acuerdoActivo = Yii::$app->session->get('idCustodia'); 
 ?>
 <header id="header">
     <?php
@@ -47,25 +48,28 @@ $user = $isGuest ? null : Yii::$app->user->identity;
                 ['label' => 'Mensajes', 'url' => ['site/mensajes']],
                 ['label' => 'Documentos', 'url' => ['site/documentos']],
                 ['label' => 'Listas', 'url' => ['site/listas']],
+                ['label' => 'Menores', 'url'=>['menor/menores']],
             ]
         ]);
         ?>
         <div class="d-flex align-items-center gap-3 mt-2 mt-xl-0">
             <!-- Seleccionar acuerdo activo -->
-            <div class="input-group input-group-sm" style="max-width: 220px;">
-                <span class="input-group-text border-end-0 text-muted"><i class="bi bi-diagram-3"></i></span>
-                <select class="form-select border-start-0" title="Acuerdo activo">
-                    <?php if (!empty($user->idCustodias)): ?>
-                        <?php foreach ($user->idCustodias as $acuerdo): ?>
-                            <option value="<?= $acuerdo->idCustodia ?>">
-                                Acuerdo #<?= Html::encode($acuerdo->idCustodia) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <option disabled selected>Sin acuerdos</option>
-                    <?php endif; ?>
-                </select>
-            </div>
+            <?= Html::beginForm(['site/cambiar-acuerdo'], 'post', ['class' => 'd-flex align-items-center']) ?>
+                <div class="input-group input-group-sm" style="max-width: 220px;">
+                    <span class="input-group-text border-end-0 text-muted"><i class="bi bi-diagram-3"></i></span>
+                    <select name="idCustodia" class="form-select border-start-0" title="Acuerdo activo" onchange="this.form.submit()">
+                        <?php if (!empty($user->idCustodias)): ?>
+                            <?php foreach ($user->idCustodias as $acuerdo): ?>
+                                <option value="<?= $acuerdo->idCustodia ?>" <?= ($acuerdo->idCustodia == $acuerdoActivo) ? 'selected' : '' ?>>
+                                    Acuerdo #<?= Html::encode($acuerdo->idCustodia) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <option disabled selected>Sin acuerdos</option>
+                        <?php endif; ?>
+                    </select>
+                </div>
+            <?= Html::endForm() ?>
 
             <!-- Menú de Usuario -->
             <div class="dropdown">

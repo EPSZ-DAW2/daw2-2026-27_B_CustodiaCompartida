@@ -184,6 +184,19 @@ class SiteController extends Controller
         return $this->render('contact', ['model' => $model]);
     }
 
+    public function actionCambiarAcuerdo(){
+        //obtenemos la opcion del cuestionario
+        $idCustodia=Yii::$app->request->post('idCustodia');
+
+        if($idCustodia!==null){
+            //en caso de que exista guardamos en sesion
+            Yii::$app->session->set('idCustodia',(int)$idCustodia);
+        }
+
+        //redirigimos a la misma página
+        return $this->redirect(Yii::$app->request->referrer ?: ['menor/obtener-menores']);
+    }
+
     /**
      * Displays about page.
      *
