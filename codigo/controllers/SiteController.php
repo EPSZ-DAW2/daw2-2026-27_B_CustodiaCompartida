@@ -221,4 +221,9 @@ class SiteController extends Controller
     {
         return $this->render('documentos');
     }
+
+    public function actionMensajes(): string
+    {
+        return $this->render('mensajes');
+    }
 }
