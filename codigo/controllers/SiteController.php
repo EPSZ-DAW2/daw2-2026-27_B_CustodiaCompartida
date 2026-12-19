@@ -221,9 +221,4 @@ class SiteController extends Controller
     {
         return $this->render('documentos');
     }
-
-    public function actionDocumentos(): string
-    {
-        return $this->render('documentos');
-    }
 }
