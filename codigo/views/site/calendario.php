@@ -64,6 +64,12 @@ $this->title = 'Calendario Compartido';
                 <option>Susana Carrión (Responsable)</option>
             </select>
         </div>
+
+        <div class="col-4 col-md-1 text-end">
+            <a href="<?= Url::to(['site/calendario']) ?>" class="btn btn-sm btn-light border w-100" title="Limpiar filtros" aria-label="Limpiar filtros">
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </a>
+        </div>
     </div>
 </div>
 
