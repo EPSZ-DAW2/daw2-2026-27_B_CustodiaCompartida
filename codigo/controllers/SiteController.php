@@ -8,6 +8,7 @@ use Yii;
 use app\models\ContactForm;
 use app\models\LoginForm;
 use app\models\Usuario;
+use app\models\UsuarioCustodia;
 use yii\base\Security; 
 /*Se usará el hasheo de contraseñas mediante Bcrypt, que implementa Yii para gestionar las credenciales*/
 use yii\captcha\CaptchaAction;
@@ -39,7 +40,7 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['logout', 'grupo', 'menores', 'calendario'],
+                'only' => ['logout', 'grupo'],
                 'rules' => [
                     [
                         'allow' => true,
@@ -188,13 +189,20 @@ class SiteController extends Controller
         //obtenemos la opcion del cuestionario
         $idCustodia=Yii::$app->request->post('idCustodia');
 
-        if($idCustodia!==null){
+        if(!Yii::$app->user->isGuest && UsuarioCustodia::esMiembro((int)$idCustodia, (int)Yii::$app->user->id)){
             //en caso de que exista guardamos en sesion
             Yii::$app->session->set('idCustodia',(int)$idCustodia);
+        } else {
+            Yii::$app->session->setFlash('error', 'No tienes permiso para acceder a este acuerdo.');
         }
 
         //redirigimos a la misma página
-        return $this->redirect(Yii::$app->request->referrer ?: ['menor/obtener-menores']);
+        return $this->redirect(Yii::$app->request->referrer ?: ['panel/index']);
+    }
+
+    public function actionGrupo(): Response
+    {
+        return $this->redirect(['acuerdo-custodia/index']);
     }
 
     /**
@@ -205,21 +213,6 @@ class SiteController extends Controller
     public function actionAbout(): string
     {
         return $this->render('about');
-    }
-
-    public function actionGrupo(): string
-    {
-        return $this->render('grupo');
-    }
-
-    public function actionMenores(): string
-    {
-        return $this->render('menores');
-    }
-    
-    public function actionDocumentos(): string
-    {
-        return $this->render('documentos');
     }
 
     public function actionMensajes(): string

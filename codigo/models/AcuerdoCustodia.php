@@ -82,12 +82,22 @@ class AcuerdoCustodia extends \yii\db\ActiveRecord
         //en base al usuario y la custodia obtenemos los datos correspondientes
         return self::find()
             ->alias('ac')
-            ->select(['ac.codInvitacion','ac.cuenta','ac.iban'])
+            ->select(['ac.codInvitacion','ac.cuenta','ac.iban', 'ac.estado'])
             ->from(['ac'=>'acuerdo_custodia'])
             ->innerJoin('usuario_custodia uc','uc.idCustodia=ac.idCustodia')
             ->where(['uc.idUsuario'=>$idUsuario,
                      'ac.idCustodia'=>$idCustodia,])
             ->asArray()
-            ->one();
+            ->one() ?: []; // Si no hay acuerdo, devuelve un array vacío
+    }
+
+    // Función para generar un código de invitación único
+    public static function generarCodigo(): string
+    {
+        do {
+            $codigo = sprintf('CUST-%04d', random_int(0, 9999));
+        }while(self::find()->where(['codInvitacion' => $codigo])->exists());
+
+        return $codigo;
     }
 }
