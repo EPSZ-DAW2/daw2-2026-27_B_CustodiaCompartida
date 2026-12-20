@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use Yii;
+use app\models\Consejo;
 use app\models\ContactForm;
 use app\models\LoginForm;
 use app\models\Usuario;
@@ -81,7 +82,10 @@ class SiteController extends Controller
      */
     public function actionIndex(): string
     {
-        return $this->render('index');
+        $consejos = Consejo::find()->select('texto')->where(['not', ['texto' => null]])->column();
+        shuffle($consejos);
+
+        return $this->render('index', ['consejos' => $consejos]);
     }
 
     /**
