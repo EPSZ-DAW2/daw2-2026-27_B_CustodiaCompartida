@@ -40,7 +40,7 @@ $faq = [
 ];
 ?>
 
-<div class="site-seguridad">
+<div class="site-seguridad" data-bs-theme="light">
 
     <div class="text-center mb-5">
         <h1 class="h2 fw-bold mb-2">Seguridad y privacidad</h1>

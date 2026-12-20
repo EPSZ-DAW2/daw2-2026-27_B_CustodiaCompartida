@@ -58,7 +58,7 @@ $perfiles = [
 ];
 ?>
 
-<div class="site-funcionalidades">
+<div class="site-funcionalidades" data-bs-theme="light">
 
     <!-- Cabecera -->
     <div class="text-center mb-5">
