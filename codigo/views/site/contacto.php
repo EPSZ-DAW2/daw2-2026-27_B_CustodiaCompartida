@@ -10,7 +10,6 @@ use yii\helpers\Url;
 
 $this->title = 'Contacto';
 ?>
-<div data-bs-theme="light">
 
     <?php if (Yii::$app->session->hasFlash('success')): ?>
 
@@ -148,4 +147,3 @@ $this->title = 'Contacto';
         </div>
 
     <?php endif; ?>
-</div>
