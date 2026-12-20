@@ -5,11 +5,11 @@ INSERT INTO `usuario` (nombre, apellidos, password, rol, email) VALUES
     ('Juan', 'Pérez Losada', '$2y$13$qiIOiEJSuXtaVHt5juvd3.qupK24Bh5fmhafdSuRirpDvkAaNREKi', 'admin', 'juanpl@gmail.com'),                  -- admin123
     ('Lucía', 'Ramos Carrión', '$2y$13$U2/FpFqXpWcn.LWBI2qMqOANLAReEu7BSya6D0DaJxwDz15xTdfYS', 'progenitor', 'luciarc@gmail.com'),          -- lucia123
     ('Manuel', 'Nieto Prieto', '$2y$13$tN333/gGPZ.dQrZzmhbQcOSW19WhyYuXayJnegv3Shl8wjVLE/42y', 'progenitor', 'manuelnp@gmail.com'),         -- manuel123
-    ('Susana', 'Carrión González', '$2y$13$tisbuqGeKZ74bw2v8HgZb.wvbImVvRWxhj3VGJ3.mfWJbZVsGLcIW', 'responsable', 'susanacg@gmail.com'),    -- susana123
+    ('Susana', 'Carrión González', '$2y$13$tisbuqGeKZ74bw2v8HgZb.wvbImVvRWxhj3VGJ3.mfWJbZVsGLcIW', 'progenitor', 'susanacg@gmail.com'),    -- susana123
     ('Pedro', 'Fernandez Chimeno', '$2y$13$bnzubNBp.AfTNiPlsqYb8uxQd46f2YY7MJgpmJf1PKUXocN5rWnWm', 'invitado', 'pedrofc@gmail.com');        -- pedro123
 
-INSERT INTO `Acuerdo_Custodia` (codInvitacion) VALUES
-    ('CUST-0001');
+INSERT INTO `Acuerdo_Custodia` (codInvitacion, estado) VALUES
+    ('CUST-0001', 'activo');
 
 INSERT INTO `Usuario_Custodia` (idCustodia, idUsuario, rol, porcentajeGastos) VALUES
     (1, 2, 'progenitor', 50.00),
