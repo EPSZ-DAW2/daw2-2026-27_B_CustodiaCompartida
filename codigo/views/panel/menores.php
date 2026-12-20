@@ -28,6 +28,7 @@ $emptyChild = [
             <?php if ($agreement['account'] && $agreement['iban'] !== null): ?>
                 · Cuenta conjunta <span class="font-monospace"><?= Html::encode($agreement['iban']) ?></span>
             <?php endif; ?>
+                · Estado: <?= Html::encode(ucfirst((string) $agreement['estado'])) ?>
         </p>
         <h1 class="h2 fw-bold mb-1">Menores y responsables</h1>
     </div>
@@ -131,80 +132,51 @@ $emptyChild = [
         </div>
     </section>
 
-    <section class="col-lg-6" aria-labelledby="responsable-heading">
+    <section class="col-lg-6" aria-labelledby="miembros-heading">
         <div class="card card-soft p-4 h-100">
-            <h2 class="h5 fw-bold mb-3" id="responsable-heading">Responsables</h2>
+            <h2 class="h5 fw-bold mb-3" id="miembros-heading">Miembros del acuerdo</h2>
 
             <?php foreach ($members as $member): ?>
                 <?php
                 $id = (string) $member['idUsuario'];
-                $prefix = 'responsable-' . $id;
                 $isParent = $member['rol'] === 'progenitor';
                 ?>
-                <details class="border-top py-3">
-                    <summary class="fw-semibold">
+                <div class="border-top py-3">
+                    <div class="fw-semibold">
                         <?= Html::encode(trim($member['nombre'] . ' ' . $member['apellidos'])) ?>
                         <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis ms-1"><?= Html::encode(ucfirst((string) $member['rol'])) ?></span>
-                        <?php if ($canManage): ?>
-                            <span class="text-body-secondary fw-normal small ms-1">Editar ficha</span>
-                        <?php endif; ?>
-                    </summary>
-                    <p class="small text-body-secondary pt-3 mb-2"><?= Html::encode($member['email']) ?></p>
-                    <?php if (!$canManage): ?>
+                    </div>
+                    <p class="small text-body-secondary mb-2"><?= Html::encode($member['email']) ?></p>
+
+                    <?php if ($isParent && $canManage): ?>
+                        <?= Html::beginForm(['panel/menores'], 'post') ?>
+                        <?= Html::hiddenInput('tipo', 'porcentaje') ?>
+                        <?= Html::hiddenInput('id', $id) ?>
+                        <?= Html::label('Porcentaje de gastos', 'porcentaje-' . $id, ['class' => 'form-label small']) ?>
+                        <div class="d-flex gap-2">
+                            <div class="input-group input-group-sm" style="max-width: 130px;">
+                                <?= Html::input('number', 'porcentaje', (string) ($member['porcentajeGastos'] ?? ''), [
+                                    'id' => 'porcentaje-' . $id, 'class' => 'form-control', 'min' => 0, 'max' => 100, 'step' => '0.01', 'required' => true,
+                                ]) ?>
+                                <span class="input-group-text">%</span>
+                            </div>
+                            <?= Html::submitButton('Guardar', ['class' => 'btn btn-sm btn-primary']) ?>
+                        </div>
+                        <?= Html::endForm() ?>
+                    <?php elseif ($isParent): ?>
                         <p class="small mb-0">
-                            <?= $isParent
-                                ? 'Porcentaje de gastos: ' . Html::encode($member['porcentajeGastos'] !== null ? $member['porcentajeGastos'] . ' %' : 'Sin indicar')
-                                : 'Permisos: ' . Html::encode($member['permisos'] ?: 'Sin indicar') ?>
+                            Porcentaje de gastos: <?= Html::encode($member['porcentajeGastos'] !== null ? $member['porcentajeGastos'] . ' %' : 'Sin indicar') ?>
                         </p>
                     <?php else: ?>
-                        <?= Html::beginForm(['panel/menores'], 'post') ?>
-                        <?= Html::hiddenInput('tipo', 'responsable') ?>
-                        <?= Html::hiddenInput('id', $id) ?>
-                        <?php if ($isParent): ?>
-                            <div class="mb-3">
-                                <?= Html::label('Porcentaje de gastos', $prefix . '-porcentaje', ['class' => 'form-label']) ?>
-                                <div class="input-group">
-                                    <?= Html::input('number', 'porcentaje', (string) ($member['porcentajeGastos'] ?? ''), [
-                                        'id' => $prefix . '-porcentaje', 'class' => 'form-control', 'min' => 0, 'max' => 100, 'step' => '0.01',
-                                    ]) ?>
-                                    <span class="input-group-text">%</span>
-                                </div>
-                            </div>
-                        <?php else: ?>
-                            <div class="mb-3">
-                                <?= Html::label('Permisos (opcional)', $prefix . '-permisos', ['class' => 'form-label']) ?>
-                                <?= Html::textInput('permisos', (string) ($member['permisos'] ?? ''), [
-                                    'id' => $prefix . '-permisos', 'class' => 'form-control', 'maxlength' => 100,
-                                ]) ?>
-                            </div>
-                        <?php endif; ?>
-                        <?= Html::submitButton('Guardar ficha', ['class' => 'btn btn-sm btn-primary']) ?>
-                        <?= Html::endForm() ?>
+                        <p class="small mb-0">Solo puede consultar la información.</p>
                     <?php endif; ?>
-                </details>
+                </div>
             <?php endforeach; ?>
 
             <?php if ($canManage): ?>
-                <details class="border-top py-3">
-                    <summary class="fw-semibold">Añadir responsable</summary>
-                    <?= Html::beginForm(['panel/menores'], 'post', ['class' => 'pt-3']) ?>
-                    <?= Html::hiddenInput('tipo', 'responsable') ?>
-                    <?= Html::hiddenInput('id', '') ?>
-                    <div class="mb-3">
-                        <?= Html::label('Correo de la persona (ya registrada)', 'responsable-nuevo-email', ['class' => 'form-label']) ?>
-                        <?= Html::input('email', 'email', '', [
-                            'id' => 'responsable-nuevo-email', 'class' => 'form-control', 'required' => true, 'maxlength' => 255,
-                        ]) ?>
-                    </div>
-                    <div class="mb-3">
-                        <?= Html::label('Permisos (opcional)', 'responsable-nuevo-permisos', ['class' => 'form-label']) ?>
-                        <?= Html::textInput('permisos', '', [
-                            'id' => 'responsable-nuevo-permisos', 'class' => 'form-control', 'maxlength' => 100,
-                        ]) ?>
-                    </div>
-                    <?= Html::submitButton('Añadir responsable', ['class' => 'btn btn-sm btn-primary']) ?>
-                    <?= Html::endForm() ?>
-                </details>
+                <p class="small text-body-secondary border-top pt-3 mb-0">
+                    Al cambiar un porcentaje, el del otro progenitor se ajusta para sumar 100. Para añadir a alguien, comparte el código de invitación.
+                </p>
             <?php endif; ?>
         </div>
     </section>

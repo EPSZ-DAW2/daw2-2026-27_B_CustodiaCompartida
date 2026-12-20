@@ -81,6 +81,6 @@ class AcuerdoCustodiaController extends Controller
         Yii::$app->session->set('idCustodia', (int) $acuerdo->idCustodia);
         Yii::$app->session->setFlash('success', $mensaje);
 
-        return $this->redirect(['/menor/menores']);
+        return $this->redirect(['/panel/menores']);
     }
 }

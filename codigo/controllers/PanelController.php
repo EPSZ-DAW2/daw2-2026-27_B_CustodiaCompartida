@@ -150,19 +150,8 @@ class PanelController extends Controller
 
             if ($tipo === 'menor') {
                 $error = Organizador::guardarMenor($this->idCustodia, $id, $post);
-            } elseif ($tipo === 'responsable' && $id > 0) {
-                $error = Organizador::guardarMiembro(
-                    $this->idCustodia,
-                    $id,
-                    (string) ($post['permisos'] ?? ''),
-                    (string) ($post['porcentaje'] ?? ''),
-                );
-            } elseif ($tipo === 'responsable') {
-                $error = Organizador::anadirResponsable(
-                    $this->idCustodia,
-                    (string) ($post['email'] ?? ''),
-                    (string) ($post['permisos'] ?? ''),
-                );
+            } elseif ($tipo === 'porcentaje') {
+                $error = Organizador::guardarPorcentaje($this->idCustodia, $id, (string) ($post['porcentaje'] ?? ''));
             } else {
                 $error = 'No se pudo guardar la ficha.';
             }

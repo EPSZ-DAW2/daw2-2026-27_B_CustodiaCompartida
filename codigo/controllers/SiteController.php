@@ -40,7 +40,7 @@ class SiteController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['logout', 'grupo', 'menores', 'calendario'],
+                'only' => ['logout', 'grupo'],
                 'rules' => [
                     [
                         'allow' => true,
@@ -197,7 +197,7 @@ class SiteController extends Controller
         }
 
         //redirigimos a la misma página
-        return $this->redirect(Yii::$app->request->referrer ?: ['menor/menores']);
+        return $this->redirect(Yii::$app->request->referrer ?: ['panel/index']);
     }
 
     public function actionGrupo(): Response
@@ -213,16 +213,6 @@ class SiteController extends Controller
     public function actionAbout(): string
     {
         return $this->render('about');
-    }
-
-    public function actionMenores(): string
-    {
-        return $this->render('menores');
-    }
-    
-    public function actionDocumentos(): string
-    {
-        return $this->render('documentos');
     }
 
     public function actionMensajes(): string

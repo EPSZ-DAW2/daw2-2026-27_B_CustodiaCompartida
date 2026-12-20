@@ -360,65 +360,35 @@ final class Organizador
     }
 
     /**
-     * Añade como responsable del acuerdo a un usuario registrado, a partir de su correo.
-     *
-     * @return string|null mensaje de error, o null si se añadió
-     */
-    public static function anadirResponsable(int $idCustodia, string $email, string $permisos): ?string
-    {
-        $usuario = Usuario::findByUsername(trim($email));
-        if ($usuario === null) {
-            return 'No hay ningún usuario registrado con ese correo.';
-        }
-        if (self::rolEnAcuerdo((int) $usuario->idUsuario, $idCustodia) !== null) {
-            return 'Esa persona ya forma parte del acuerdo.';
-        }
-
-        $miembro = new UsuarioCustodia([
-            'idCustodia' => $idCustodia,
-            'idUsuario' => $usuario->idUsuario,
-            'rol' => 'responsable',
-            'permisos' => trim($permisos) !== '' ? trim($permisos) : null,
-        ]);
-        // Ver nota sobre el rol «responsable» en unirse().
-        if (!$miembro->validate(['idCustodia', 'idUsuario', 'permisos'])) {
-            return implode(' ', $miembro->getFirstErrors());
-        }
-        $miembro->save(false);
-
-        return null;
-    }
-
-    /**
-     * Edita los permisos (responsables) o el porcentaje de gastos (progenitores) de un miembro.
+     * Cambia el porcentaje de gastos de un progenitor y ajusta el del otro para que sumen 100.
      *
      * @return string|null mensaje de error, o null si se guardó
      */
-    public static function guardarMiembro(int $idCustodia, int $idUsuario, string $permisos, string $porcentaje): ?string
+    public static function guardarPorcentaje(int $idCustodia, int $idUsuario, string $porcentaje): ?string
     {
-        $miembro = UsuarioCustodia::findOne(['idCustodia' => $idCustodia, 'idUsuario' => $idUsuario]);
-        if ($miembro === null) {
-            return 'Esa persona no forma parte del acuerdo.';
+        $porcentaje = trim($porcentaje);
+        if (!preg_match('/^\d{1,3}(\.\d{1,2})?$/', $porcentaje) || (float) $porcentaje > 100) {
+            return 'Indica un porcentaje de gastos entre 0 y 100.';
         }
 
-        if ($miembro->rol === 'progenitor') {
-            $porcentaje = trim($porcentaje);
-            if ($porcentaje === '') {
-                $miembro->porcentajeGastos = null;
-            } elseif (preg_match('/^\d{1,3}(\.\d{1,2})?$/', $porcentaje) && (float) $porcentaje <= 100) {
-                $miembro->porcentajeGastos = (float) $porcentaje;
-            } else {
-                return 'Indica un porcentaje de gastos entre 0 y 100.';
+        $progenitores = UsuarioCustodia::find()
+            ->where(['idCustodia' => $idCustodia, 'rol' => UsuarioCustodia::ROL_PROGENITOR])
+            ->indexBy('idUsuario')
+            ->all();
+        if (!isset($progenitores[$idUsuario])) {
+            return 'Esa persona no es progenitor de este acuerdo.';
+        }
+
+        UsuarioCustodia::getDb()->transaction(function () use ($progenitores, $idUsuario, $porcentaje) {
+            foreach ($progenitores as $id => $progenitor) {
+                $progenitor->porcentajeGastos = $id === $idUsuario
+                    ? (float) $porcentaje
+                    : round(100 - (float) $porcentaje, 2);
+                $progenitor->save(false, ['porcentajeGastos']);
             }
-            $campos = ['porcentajeGastos'];
-        } else {
-            $miembro->permisos = trim($permisos) !== '' ? trim($permisos) : null;
-            $campos = ['permisos'];
-        }
+        });
 
-        return $miembro->validate($campos) && $miembro->save(false, $campos)
-            ? null
-            : implode(' ', $miembro->getFirstErrors());
+        return null;
     }
 
     // ---------------------------------------------------------------------
