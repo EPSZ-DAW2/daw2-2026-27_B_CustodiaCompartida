@@ -1,0 +1,1339 @@
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Proyecto en Grupo - Analisis Inicial de Funciones y Tareas (Custodia Compartida)</title>
+</head>
+
+<body class="papel" style="background-color:#F0F0C0;">
+  <style>
+    table.tabla tbody td {
+      text-align: center;
+    }
+
+    table.tabla tbody td:first-child {
+      text-align: justify
+    }
+  </style>
+  <div class="bloque"
+    style="font-family:arial;font-size:1.25em;text-align:justify;border:1.5mm solid #508050;margin:0.25em;padding:1em;">
+
+    <div class="titulo titulo0" style="margin:5mm;font-size:2.0em;font-weight:bold;color:#4040F0">Control y Gestión de
+      Custodia Compartida</div>
+    <div class="titulo titulo1" style="margin:5mm;font-size:2.0em;font-weight:bold">Proyecto B - Proyecto en Grupo</div>
+    <div class="titulo titulo2" style="margin:5mm;font-size:1.5em;font-weight:bold">Analisis Inicial de Funciones y
+      Tareas</div>
+
+    <br />
+    &nbsp;&nbsp;&nbsp;De los requisitos iniciales planteados, se extraen una serie de funciones básicas a implementar,
+    además de una serie de tareas adicionales a desarrollar dentro del sistema.
+    <br />
+    <br />
+
+    <hr />
+
+    <div class="titulo titulo3"
+      style="margin:0.5em 0;padding:0.5em;font-size:1.0em;font-weight:bold;background-color:#F0C060">Roles / Perfiles:
+    </div>
+    <div style="text-align:justify;margin:0em">
+      <ul>
+        <li>
+          <strong>Usuario Invitado (guest): </strong>Cualquier usuario que navega por las partes públicas del portal
+          informativo (Inicio, Funcionalidades, Seguridad y Privacidad, Ayuda/FAQ, Contacto), sin necesidad de estar
+          registrado o validado en la aplicación.
+        </li>
+        <li>
+          <strong>Progenitor (progenitor): </strong>Usuario registrado que participa en uno o varios acuerdos de
+          custodia. Puede crear un grupo e invitar al otro progenitor o unirse mediante código, gestionar las fichas de
+          los menores a su cargo, el calendario compartido y las propuestas de cambio, las entregas y recogidas, los
+          gastos y recibos, la mensajería por temas, los documentos, las listas de cambio de hogar, sus notificaciones y
+          su perfil. Solo accede a la información de los acuerdos y menores en los que participa.
+        </li>
+        <li>
+          <strong>Responsable con permiso (responsable): </strong>Usuario registrado autorizado por un progenitor dentro
+          de un acuerdo concreto (por ejemplo abuelos, nueva pareja o tutor legal). Dispone de acceso limitado a la
+          información de los menores de ese acuerdo según los permisos concedidos (consulta del calendario, entregas y
+          recogidas, listas de cambio de hogar, contactos de emergencia...), sin poder aprobar cambios de custodia ni
+          gastos.
+        </li>
+        <li>
+          <strong>Administrador (admin): </strong>Administrador técnico de la plataforma. Gestiona los usuarios
+          registrados (alta, bloqueo/desbloqueo, roles), resuelve incidencias técnicas, consulta los registros de
+          auditoría y el LOG del sistema y mantiene las configuraciones (intentos de login, tiempo de bloqueo, tamaño y
+          formatos de archivo). No accede al contenido privado de los acuerdos salvo lo necesario para resolver
+          incidencias.
+        </li>
+      </ul>
+    </div>
+
+    <hr />
+
+    <div class="titulo titulo3"
+      style="margin:0.5em 0;padding:0.5em;font-size:1.0em;font-weight:bold;background-color:#60B0D0">Funcionalidades de
+      Gestión Interna:</div>
+    <div style="text-align:justify;margin:0em">
+
+      <table class="tabla" border="1"
+        style="background-color:#C0E0F0;border:4px ridge #70D0F0;border-collapse:collapse;font-size:1.0em;">
+        <thead style="background-color:#60B0D0">
+          <tr>
+            <th style="width:73em;padding-left:2.5em;">Páginas y Partes Privadas</th>
+            <th style="width:3em;">G1</th>
+            <th style="width:3em;">G2</th>
+            <th style="width:3em;">G3</th>
+            <th style="width:3em;">G4</th>
+            <th style="width:3em;">G5</th>
+            <th style="width:3em;">G6</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Usuarios.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de clases de Perfiles o Roles (Progenitor, Responsable,
+              Administrador).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Asignación de Roles a los usuarios.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Revisión y confirmación del registro de nuevos usuarios (registro_confirmado).
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Control de intentos fallidos de acceso y bloqueo temporal de cuentas
+              (desbloqueo manual).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Registro en LOG de las incidencias de acceso.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Resolución de incidencias técnicas de usuarios.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Acuerdos de Custodia (Unidad Familiar / Grupo).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Estados de Acuerdo (Activo, Pendiente, Archivado).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Relación con Progenitor_1 y Progenitor_2 (Usuarios).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Generación y validación de códigos de invitación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Porcentajes de reparto de gastos por defecto y datos de cuenta conjunta.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Gestión de Responsables autorizados por acuerdo y sus permisos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Aislamiento de datos entre acuerdos (familias reconstituidas / acuerdos
+              independientes).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Menores.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Relación con Acuerdo de Custodia.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Datos médicos básicos, centro escolar, tallas y contactos de emergencia.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Definición de campos compartidos por defecto y editables por uno o ambos
+              progenitores.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Eventos de Calendario.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Tipos de Evento (Turno, Vacaciones, Fin de semana alterno,
+              Festivo, Cita médica, Extraescolar, Evento escolar, Campamento) con su color asociado.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Estados de Aprobación (Aprobado, Pendiente_Aceptacion,
+              Rechazado).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Proceso de propuesta de cambio y aceptación/rechazo por el otro progenitor.
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Registro en Historial de creaciones, modificaciones y anulaciones.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Entregas y Recogidas.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Estados de Entrega (Programada, Realizada, Con_Retraso,
+              Modificada).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Relación con Evento de Calendario (opcional) y Progenitores que
+              entregan/recogen.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Mantenimiento de los Menores implicados en cada entrega (Entregas_Menores).
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Gastos y Movimientos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Tipos de Movimiento (Gasto_Individual, Gasto_Cuenta_Conjunta,
+              Ingreso_Aportacion).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Categorías de Gasto (Salud, Educación, Ropa, Alimentación,
+              Extraescolares, Ocio, Otros).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Estados de Liquidación (Pendiente_Revision, Aprobado, Disputado,
+              Liquidado).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Subida y mantenimiento de archivos de recibos/facturas.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Proceso de validación, disputa (con motivo) y liquidación de gastos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Cálculo automático del reembolso entre progenitores.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Movimientos de la cuenta conjunta (aportaciones periódicas y cargos).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Hilos de Comunicación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Categorías de Tema (Salud, Escuela, Actividades, Calendario,
+              Gastos, General).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Relación con Acuerdo y Menor/es (opcional).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Cierre/archivado de hilos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Mensajes.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Inmutabilidad de mensajes enviados (sin edición ni borrado, solo
+              aclaraciones).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Sanitización del texto contra HTML malicioso.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Registro de fecha/hora de envío y confirmación de lectura.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Notificaciones y Recordatorios.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Tipos de Aviso (Cambio_Calendario, Aviso_Entrega, Nuevo_Gasto,
+              Nuevo_Mensaje, Nuevo_Documento, Recordatorio_Cita).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Procesos de generación automática de avisos y recordatorios.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Procesos de limpieza de notificaciones antiguas.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Documentos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Categorías de Documento (Acuerdos/Legal, Autorizaciones, Salud,
+              Escolar, Contactos, Otros).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Subida de archivos con control de formatos permitidos y tamaño máximo.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Registro de usuario y fecha/hora de subida, y permisos de edición.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Listas de Cambio de Hogar.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Estados de Lista (En_Preparacion, Entregada,
+              Verificada_Recepcion).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Mantenimiento de Plantillas reutilizables (fin de semana, vacaciones de
+              verano...).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Relación con Menor y Entrega (opcional).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Ítems de Lista.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Categorías de Ítem (Ropa, Medicamentos, Material Escolar,
+              Documentación, Juguetes/Otros).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Marcado de salida (progenitor que entrega) y de llegada (progenitor que
+              recoge).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Consulta de Historial (Trazabilidad de Cambios).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de Módulos y Acciones auditadas.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Comparación detalle anterior / detalle nuevo.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Registros (LOG).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Lista fija de niveles de mensajes de Log (Error, Aviso, Info).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Procesos de limpieza de registros antiguos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Paginas: Mantenimiento de Configuraciones.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parámetros: max_intentos_login, tiempo_bloqueo_minutos, tamano_max_archivo_mb,
+              formatos_permitidos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <hr />
+
+    <div class="titulo titulo3"
+      style="margin:0.5em 0;padding:0.5em;font-size:1.0em;font-weight:bold;background-color:#60C060">Funcionalidades del
+      Portal Web:</div>
+    <div style="text-align:justify;margin:0em">
+
+      <table class="tabla" border="1"
+        style="background-color:#C0F0B0;border:4px ridge #70F070;border-collapse:collapse;font-size:1.0em;">
+        <thead style="background-color:#60C060">
+          <tr>
+            <th style="width:73em;padding-left:2.5em;">Páginas y Partes Públicas</th>
+            <th style="width:3em;">W1</th>
+            <th style="width:3em;">W2</th>
+            <th style="width:3em;">W3</th>
+            <th style="width:3em;">W4</th>
+            <th style="width:3em;">W5</th>
+            <th style="width:3em;">W6</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr>
+            <td style="padding-left:2em;">Plantilla Principal:<br />
+              <span style="padding-left:2em;">Composición de la plantilla pública principal del Portal aplicando alguna
+                de las plantillas/temas públicos creados en <a href="https://yii2.themefactory.net"
+                  target="_blank">https://yii2.themefactory.net</a>, con un tono visual neutral y centrado en el
+                bienestar de los usuarios, y usando las piezas necesarias (propias o de otros compañeros) para mostrar
+                en la misma.</span>
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Logotipo y nombre de la aplicación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Menu Principal (Inicio, Funcionalidades, Seguridad y Privacidad,
+              Ayuda/FAQ, Contacto).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Usuario conectado / Acceso destacado (Login / Registro / Recuperación
+              de contraseña).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Selector de Acuerdo / Menor activo (para usuarios con varios acuerdos).
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Indicador de notificaciones pendientes de leer.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Portada (Inicio).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Sección de frases y consejos para motivación diaria.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Bloques informativos de ventajas (Calendario por colores, Control de
+              gastos con recibos, Mensajería trazable, Gestión documental, Listas de cambio de hogar).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Avisos legales sobre la plataforma.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Zona lateral/inferior con guías rápidas de uso y recursos de mediación
+              familiar.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Funcionalidades.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Seguridad y Privacidad (incluye preguntas frecuentes sobre protección
+              de datos).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Ayuda / FAQ.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Contacto.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Acceso de Usuario.<br />
+              <span style="padding-left:2em;">Acciones y vistas del <strong>Formulario de Acceso</strong> (login,
+                logout) con control de intentos fallidos.</span>
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Registro de Usuario.<br />
+              <span style="padding-left:2em;">Acciones y vistas del <strong>Formulario de Registro</strong> de Usuarios
+                y confirmación de registro.</span>
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Recuperación de Contraseña.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Crear Grupo / Unirse mediante Código de Invitación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Panel Principal (Dashboard Familiar).<br />
+              <span style="padding-left:2em;">Usando las piezas/vistas (propias o de otros compañeros) necesarias para
+                mostrar el resumen de la situación actual.</span>
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Próximo turno de custodia vigente.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Próxima entrega/recogida programada (hora y lugar).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Avisos pendientes de leer y cambios de calendario pendientes de
+              aceptar.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Saldo resumido de gastos compartidos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Recordatorios próximos (citas médicas, eventos escolares...).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;" colspan="7">*** Las partes del Dashboard deben poder reutilizarse como
+              piezas/vistas independientes, filtradas por el acuerdo/menor activo.</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Menores del Acuerdo.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: "Ficha resumen" del Menor (foto, nombre, edad, centro escolar).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: "Ficha detallada" del Menor (datos médicos, tallas, contactos de
+              emergencia).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Calendario Compartido.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Vista mensual, semanal y diaria con códigos de colores.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Filtros por menor, tipo de evento, rango de fechas y progenitor.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Proponer cambio / Aceptar o rechazar propuestas pendientes.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Exportación del calendario filtrado a PDF.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Entregas y Recogidas.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Lista de próximas entregas e historial con filtros y paginación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Confirmar entrega realizada / avisar de retraso.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Gastos y Cuentas Compartidas.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Lista de gastos con filtros (menor, fechas, categoría, progenitor,
+              estado) y paginación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Alta de gasto con subida de recibo.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Validar / Denegar (con motivo) / Marcar como liquidado.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Balance de reembolsos entre progenitores.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Movimientos de la cuenta conjunta.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Exportación de balances y justificantes en PDF / CSV.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Mensajería por Temas.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Lista de hilos con filtros (tema, menor, estado) y paginación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Vista de hilo con mensajes, fecha/hora de envío y de lectura.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Nuevo hilo / Nuevo mensaje o aclaración.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Notificaciones y Recordatorios.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Lista de avisos leídos / no leídos con enlace a la referencia.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Espacio Documental.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Navegación por carpetas/categorías con filtros y paginación.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Subida y descarga de documentos (PDF, Word, Excel, imágenes).</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Listas para Cambios de Hogar.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Lista de nbsp&nbsplists por menor y entrega.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Crear lista desde plantilla.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Marcar ítems como preparados / recibidos.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Historial de Cambios del Acuerdo (visible para ambos progenitores).
+            </td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:2em;">Pagina: Gestión de Usuario.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Mi perfil - Mantenimiento de datos del usuario.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Mi perfil - Cambio de Contraseña.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Mi perfil - Gestión de Privacidad.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte: Mi perfil - Solicitud de Baja.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+          <tr>
+            <td style="padding-left:4em;">Parte o Página: Mis Acuerdos de Custodia y Responsables autorizados.</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+            <td>&nbsp;</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,281 @@
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Proyecto en Grupo - Requisitos Iniciales (Custodia Compartida)</title>
+</head>
+<body class="papel" style="background-color:#F0F0C0;">
+<div class="bloque" style="font-family:arial;font-size:1.25em;text-align:justify;border:1.5mm solid #508050;margin:0.25em;padding:1em;">
+
+<div class="titulo titulo0" style="margin:5mm;font-size:2.0em;font-weight:bold;color:#4040F0">Control y Gestión de Custodia Compartida</div>
+<div class="titulo titulo1" style="margin:5mm;font-size:2.0em;font-weight:bold">Proyecto B - Proyecto en Grupo</div>
+<div class="titulo titulo2" style="margin:5mm;font-size:1.5em;font-weight:bold">Requisitos Iniciales.</div>
+
+<br/>
+&nbsp;&nbsp;&nbsp;Se desea diseñar una aplicación web para el <strong>Control y Gestión de Custodia Compartida</strong>.
+<br/>
+<br/>
+&nbsp;&nbsp;&nbsp;La aplicación será una plataforma colaborativa en la que principalmente se podrán organizar, visualizar y registrar todos los aspectos relacionados con la crianza y convivencia de 
+los hijos entre dos hogares, con la intención de centralizar la información, garantizar la transparencia y reducir malentendidos entre los progenitores o responsables legales.
+<br/>
+<br/>
+&nbsp;&nbsp;&nbsp;Se podrán realizar consultas y filtrados sobre el calendario compartido (turnos de custodia por colores, vacaciones, citas médicas, eventos escolares), registros de gastos, historial 
+de entregas y comunicaciones por temáticas, mostrando los resultados organizados y paginados según los criterios aplicados (por menor, por rango de fechas, por progenitor, por estado de aprobación, etc),
+respetando los permisos de acceso y privacidad establecidos para cada núcleo familiar, de modo que ambos progenitores vean exactamente la misma información compartida y puedan verificar cambios y acuerdos 
+de forma exacta. 
+<br/>
+<br/>
+&nbsp;&nbsp;&nbsp;El sistema además, contemplará la posibilidad de gestionar múltiples hijos/as dentro de un mismo acuerdo de custodia, así como escenarios complejos donde existan cruces entre distintos 
+progenitores (como familias reconstituidas o acuerdos independientes por cada menor), manteniendo aislados y debidamente vinculados los datos de cada unidad de custodia.
+<br/>
+<br/>
+&nbsp;&nbsp;&nbsp;Por otro lado, la aplicación permitirá a los usuarios registrados configurar su perfil, gestionar las fichas de los menores a su cargo, registrar turnos y solicitudes de cambio de custodia 
+con confirmación de lectura/aceptación, avisar de entregas y recogidas, subir recibos y calcular el reparto de gastos o movimientos de cuentas conjuntas, mantener conversaciones organizadas por temas con un 
+timestamp, compartir documentos relevantes de diferentes formatos (PDF, Word, Excel o imágenes), gestionar listas de equipaje entre hogares y exportar informes (en PDF).
+<br/>
+<br/>
+
+<hr/>
+<div class="titulo titulo3" style="margin:5mm;font-size:1.0em;font-weight:bold">Requerimientos para la Zona Pública (Portal Informativo):</div>
+<div style="text-align:justify;margin:0em">
+<ul>
+  
+  <li><strong>Portada Inicial del Portal:</strong> 
+    Una página inicial de presentación en la que se mostrará el logotipo y nombre de la aplicación, con un tono visual neutral y centrado en el bienestar de los usuarios, una barra de navegación con acceso a 
+    las secciones informativas (Inicio, Funcionalidades, Seguridad y Privacidad, Ayuda/FAQ, Contacto) y una zona destacada de acceso a la aplicación privada (Login / Registro / Recuperación de contraseña).
+  <br/>
+  <br/>
+  *** En la zona central se presentarán bloques informativos resumidos con las ventajas de la herramienta (Calendario por colores, Control de gastos con recibos, Mensajería trazable, Gestión documental y 
+  Listas de cambio de hogar), así como varios avisos legales sobre la plataforma.
+  <br/>
+   <br/>
+  *** También se considerará plantear una zona lateral o inferior con guías rápidas de uso, recursos de mediación familiar o preguntas frecuentes sobre protección de datos.
+  </li>
+  <br/>
+
+  <li><strong>Registro y Acceso de Usuarios:</strong> 
+    Para utilizar la plataforma, los progenitores o responsables deberán registrarse creando su cuenta personal con una contraseña y un correo electrónico. Una vez dentro, podrán crear un nuevo grupo e invitar 
+    al otro progenitor o aceptar una invitación recibida mediante código.
+  <br/>
+  <br/>
+  *** En el acceso de usuarios existirá un control de intentos fallidos que bloqueará temporalmente la cuenta tras superar un límite configurable de fallos en un intervalo de tiempo prefijado, registrando cada 
+  incidencia en un archivo de log por motivos de seguridad.
+  </li>
+  <br/>
+
+</ul>
+</div>
+
+<hr/>
+<div class="titulo titulo3" style="margin:5mm;font-size:1.0em;font-weight:bold">Requerimientos para las Partes Privadas (Progenitores, Responsables con permiso y Administradores):</div>
+<div style="text-align:justify;margin:0em">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;En general se tendrán funciones básicas de Alta, Modificación, Baja/Anulación, Consulta, Búsquedas/Filtrado y Exportación.
+<ul>
+
+  <li><strong>Panel Principal (Dashboard Familiar):</strong> 
+    Al iniciar sesión, el usuario verá un resumen de su situación actual: próximo turno de custodia vigente, próxima entrega/recogida programada (hora y lugar), avisos pendientes de leer o 
+    cambios de calendario pendientes de aceptar, saldo resumido de gastos compartidos y recordatorios próximos (citas médicas, eventos escolares, etc.). Si el usuario participa en acuerdos con diferentes 
+    progenitores, podrá filtrar o alternar fácilmente entre cada acuerdo/menor.
+  </li>
+  <br/>
+
+  <li><strong>Gestión de Menores y Acuerdos de Custodia:</strong>
+  Sección para dar de alta y gestionar los perfiles de los hijos/as implicados (nombre, fecha de nacimiento, alergias/datos médicos básicos, centro escolar, talla de ropa/calzado y foto).
+  <br/>
+  <br/>
+  *** Cada menor estará vinculado a un gruupo entre dos progenitores. Esto permite que un mismo progenitor pueda gestionar varios hijos dentro del mismo acuerdo, o tener acuerdos separados si tiene hijos con 
+  diferentes progenitores, garantizando que cada progenitor solo acceda a la información de los menores que le corresponden.
+  <br/>
+  <br/>
+  *** Se definirán permisos adecuados sobre que información es compartida por defecto y que campos pueden ser editados por uno o ambos progenitores.
+  </li>
+  <br/>
+
+  <li><strong>Calendario Compartido:</strong>
+  Visualización mensual, semanal y diaria de la planificación de los menores, diferenciando con códigos de colores los turnos de custodia de cada progenitor, periodos vacacionales, fines de semana alternos, 
+  días festivos, citas médicas, actividades extraescolares, eventos escolares y campamentos.
+  <br/>
+  <br/>
+  *** Si un progenitor necesita modificar un turno o añadir un evento relevante, el sistema registrará la propuesta como Pendiente de aceptación. El otro progenitor recibirá una notificación y deberá 
+  aceptarla o rechazarla. Una vez aceptada, se actualiza el calendario y queda registrada la fecha/hora de la aceptación.
+  <br/>
+  <br/>
+  *** Cualquier creación, modificación o anulación en el calendario quedará guardada en un log de auditoría con fecha, hora y usuario autor. Se permitirá exportar el calendario filtrado por fechas o por 
+  menor a formato PDF o iCal (.ics).
+  </li>
+  <br/>
+
+  <li><strong>Control de Entregas y Recogidas:</strong>
+  Módulo específico vinculado al calendario para gestionar los intercambios de los menores entre hogares. Cada entrega registrará al menor implicados, fecha y hora prevista, lugar de recogida (domicilio, 
+  colegio o punto de encuentro), responsable que entrega y responsable que recoge.
+  
+  </li>
+  <br/>
+
+  <li><strong>Registro de Gastos, Recibos y Cuentas Compartidas:</strong>
+  Gestión económica detallada de los gastos asociados a los menores (alimentación, ropa, salud/farmacia, educación, etc).
+  <br/>
+  <br/>
+  *** Cada gasto incluirá: concepto, categoría, menor/es asociados, fecha, importe total, porcentaje de reparto aplicable (50%-50%, 60%-40%...), progenitor que realiza el pago y un archivo adjunto 
+  del recibo/factura (imagen o PDF).
+  <br/>
+  <br/>
+  *** El sistema calculara automáticamente cusnto debe reembolsar un progenitor al otro, permitiendo marcar los gastos como Pendiente de validación, Aprobado, Denegado (con motivo adjunto) o 
+  Liquidado/Reembolsado. Si los progenitores disponen de una cuenta bancaria común para los hijos, se podrán registrar también los ingresos o aportaciones periódicas a dicha cuenta y los 
+  cargos realizados en ella.
+  <br/>
+  <br/>
+  *** Exportación de balances y justificantes filtrados por fechas o categorías en PDF / CSV.
+  </li>
+  <br/>
+
+  <li><strong>Mensajería Organizada por Temas:</strong>
+  Sistema de comunicación interna estructurado por hilos tematicos (Salud, Educación, Actividades, Calendario/Cambios, Gastos, General) y asociado opcionalmente a uno o varios menores.
+  <br/>
+  <br/>
+  *** Todos los mensajes quedarán almacenados con fecha y hora exacta de envío y fecha/hora de confirmación de lectura por parte del destinatario.
+  <br/>
+  <br/>
+  *** Para evitar malentendidos y garantizar la integridad del historial, los mensajes enviados no se podrán editar ni borrar una vez publicados (pudiendo únicamente añadir mensajes aclaratorios posteriores).
+  </li>
+  <br/>
+
+  <li><strong>Espacio Documental Compartido:</strong>
+  Repositorio centralizado y organizado por carpetas o categorías para almacenar documentación importante de los menores: convenios o acuerdos, autorizaciones (excursiones, viajes, médicas), informes escolares, 
+  informes médicos/vacunas, carnés/seguros y contactos de emergencia (pediatra, tutor, abuelos).
+  <br/>
+  <br/>
+  *** Se permitirá subir archivos en múltiples formatos (PDF, Word, Excel o imágenes) con un registro de quién subió cada documento y cuándo.
+  </li>
+  <br/>
+
+  <li><strong>Listas para Cambios de Hogar:</strong>
+  Herramienta práctica de listas de verificación (checklists) asociadas a cada menor para controlar el equipaje, ropa, calzado, material escolar, medicamentos con pauta de administración y objetos personales 
+  (juguetes, dispositivos, documentación física) que deben pasar de un hogar al otro en cada entrega.
+  <br/>
+  <br/>
+  *** Permite reutilizar plantillas (fines de semana, vacaciones de verano...) y marcar cada ítem como preparado por el progenitor que entrega y recibido por el progenitor que recoge.
+  </li>
+  <br/>
+
+  <li><strong>Perfil de Usuario y Privacidad:</strong>
+  Gestión de datos personales del progenitor, cambio de contraseña y gestión de privacidad.
+  </li>
+  <br/>
+
+  <li><strong>Mantenimiento de Administración (Rol Administrador del Sistema):</strong>
+  Panel exclusivo para el administrador técnico de la plataforma para gestionar usuarios registrados, resolver incidencias técnicas, consultar registros de auditoría/LOG del sistema.
+ </li>
+  <br/>
+
+</ul>
+</div>
+
+<hr/>
+<div class="titulo titulo3" style="margin:5mm;font-size:1.0em;font-weight:bold">Requisitos de Información / Datos:</div>
+<div style="text-align:justify;margin:0em">
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Principales entidades y datos que debe almacenar y manejar el sistema para dar soporte a las funcionalidades descritas:
+
+<ul>
+  <li><strong>Usuario (Progenitor / Responsable / Administrador):</strong>
+  id, email, password, nombre, apellidos, teléfono, rol, fecha/hora de registro, registro_confirmado, ultimo_acceso, intentos_acceso, bloqueado, fecha/hora_bloqueo.
+  </li>
+  <br/>
+
+  <li><strong>Consejo:</strong>
+  id, texto, imagen (opcional).
+  </li>
+  <br/>
+
+  <li><strong>Acuerdo_Custodia (Unidad Familiar / Grupo):</strong>
+  id, titulo_acuerdo, Progenitor_1, Progenitor_2, codigo_invitacion, porcentaje_gastos_p1, porcentaje_gastos_p2, tiene_cuenta_conjunta (lógico), iban_cuenta_conjunta (opcional), estado (Activo, Pendiente,
+   Archivado), fecha/hora_creacion.
+  <br/>
+  <br/>
+  *** Permite gestionar múltiples acuerdos por usuario en caso de distintos progenitores.
+  </li>
+  <br/>
+
+  <li><strong>Menor (Hijo/a):</strong>
+   id, Acuerdo_Custodia, nombre, apellidos, fecha_nacimiento, grupo_sanguineo, observaciones_medicas, centro_escolar, curso, datos_contacto_emergencia, activo.
+  </li>
+  <br/>
+
+  <li><strong>Evento_Calendario (Turnos, Vacaciones, Citas, Actividades):</strong>
+  id, Acuerdo_Custodia, Menor, tipo_evento, titulo, descripcion, fecha/hora_inicio, fecha/hora_fin, estado_aprobacion (Aprobado, Pendiente_Aceptacion, Rechazado), Usuario_creador, fecha/hora_creacion, 
+  Usuario_aprobador, fecha/hora_aprobacion, motivo_rechazo.
+  </li>
+  <br/>
+
+  <li><strong>Entrega (Intercambio entre Hogares):</strong>
+  id, Acuerdo_Custodia, Evento_Calendario (opcional), fecha/hora_prevista, lugar_entrega, Progenitor_entrega (Usuario), Progenitor_recoge (Usuario), estado (Programada, Realizada, Con_Retraso, Modificada), 
+  fecha/hora_confirmacion, observaciones.
+  <br/>
+  <br/>
+  *** Relacionado con Entregas_Menores (id_entrega, id_menor) por si en un mismo acto se entregan varios hermanos o solo uno.
+  </li>
+  <br/>
+
+  <li><strong>Gasto_Movimiento:</strong>
+  id, Acuerdo_Custodia, Menor, tipo_movimiento (Gasto_Individual, Gasto_Cuenta_Conjunta, Ingreso_Aportacion), categoria (Salud, Educación, Ropa, Alimentación, Extraescolares, Ocio, Otros), concepto, 
+  descripcion, fecha_gasto, importe_total, porcentaje_p1, porcentaje_p2, Progenitor_pagador (Usuario), archivo_recibo (ruta/nombre del fichero adjunto), estado_liquidacion (Pendiente_Revision, Aprobado, 
+  Disputado, Liquidado), motivo_disputa, fecha/hora_creacion, fecha/hora_validacion.
+  </li>
+  <br/>
+
+  <li><strong>Hilo_Comunicacion (Tema de Mensajería):</strong>
+  id, Acuerdo_Custodia, Menor (opcional), categoria_tema (salud, escuela, actividades, calendario, gastos, general), asunto, estado (Abierto, Cerrado/Archivado), fecha/hora_creacion, Usuario_creador.
+  </li>
+  <br/>
+
+  <li><strong>Mensaje:</strong>
+  id, Hilo_Comunicacion, Usuario_emisor, texto_mensaje (sanitizado contra HTML malicioso), archivo_adjunto (opcional), fecha/hora_envio (inmutable), fecha/hora_lectura (NULO hasta que el otro lo visualice).
+  </li>
+  <br/>
+
+  <li><strong>Documento:</strong>
+  id, Acuerdo_Custodia, Menor (opcional), categoria_doc (Acuerdos/Legal, autorizaciones, salud, escolar, contactos, otros), titulo, descripcion, nombre_archivo, ruta_archivo, tipo_mime (PDF, DOCX, 
+  XLSX, JPG, PNG...), tamano_bytes, permiso_edicion, usuario_subida, fecha/hora_subida.
+  </li>
+  <br/>
+
+  <li><strong>Lista_Cambio_Hogar:</strong>
+  id, Acuerdo_Custodia, Menor, Entrega (opcional, vinculada al intercambio concreto), titulo_lista, es_plantilla (lógico), estado (En_Preparacion, Entregada, Verificada_Recepcion), fecha/hora_creacion.
+  </li>
+  <br/>
+
+  <li><strong>Item_Lista:</strong>
+  id, Lista_Cambio_Hogar, categoria_item (Ropa, Medicamentos, Material Escolar, Documentación, Juguetes/Otros), nombre_objeto, cantidad, notas, marcado_salida (lógico), fecha/hora_salida, marcado_llegada 
+  (lógico), fecha/hora_llegada.
+  </li>
+  <br/>
+
+  <li><strong>Historial (Trazabilidad de Cambios):</strong>
+  id, Acuerdo_Custodia, modulo (Calendario, Entregas, Gastos, Documentos, Listas, Acuerdo), id_registro, accion (Creación, Modificación, Aceptación, Rechazo, Anulación), detalle_anterior, detalle_nuevo, 
+  Usuario_accion, fecha/hora_exacta.
+  <br/>
+  <br/>
+  *** Garantiza la transparencia entre ambos progenitores sobre qué cambió, quién lo hizo y cuándo.
+  </li>
+  <br/>
+
+  <li><strong>Notificacion_Recordatorio:</strong>
+  id, Usuario_destino, Acuerdo_Custodia, tipo_aviso (Cambio_Calendario, Aviso_Entrega, Nuevo_Gasto, Nuevo_Mensaje, Nuevo_Documento, Recordatorio_Cita), titulo, texto, enlace_referencia, fecha/hora_generacion, 
+  fecha/hora_lectura (NULO si no se ha leído).
+  </li>
+  <br/>
+
+  <li><strong>Configuraciones y Logs del Sistema:</strong>
+  Elementos técnicos de administración:
+  <ul>
+    <li><strong>Configuraciones:</strong> (max_intentos_login, tiempo_bloqueo_minutos, tamano_max_archivo_mb, formatos_permitidos).</li>
+    <li><strong>Logs:</strong> registro técnico de seguridad y errores con fecha/hora, nivel (Error, Aviso, Info), módulo y descripción.</li>
+  </ul>
+  </li>
+  <br/>
+
+</ul>
+</div>
+
+</div>
+</body>
+</html>
