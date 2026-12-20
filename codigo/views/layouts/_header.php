@@ -24,17 +24,16 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
             'options' => ['class' => 'navbar-nav me-auto mb-2 mb-xl-0'],
             'items' => [
                 ['label' => 'Inicio', 'url' => ['site/index']],
-                ['label' => 'Contacto', 'url' => ['site/contact']],
+                ['label' => 'Funcionalidades', 'url' => ['site/funcionalidades']],
+                ['label' => 'Seguridad y Privacidad', 'url' => ['site/seguridad']],
+                ['label' => 'Contacto', 'url' => ['site/contacto']],
                 ['label' => 'Ayuda/FAQ', 'url' => ['panel/ayuda']],
             ]
         ]);
         ?>
-        <div class="d-flex align-items-center gap-2 mt-2 mt-xl-0">
+        <div class="d-flex align-items-center mt-2 mt-xl-0">
             <a href="<?= Url::to(['site/login']) ?>" class="btn btn-sm btn-outline-primary px-3">
                 Iniciar Sesión
-            </a>
-            <a href="<?= Url::to(['site/registro']) ?>" class="btn btn-sm btn-primary px-3">
-                Registrarse
             </a>
         </div>
         <?php
@@ -45,12 +44,10 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
                 ['label' => 'Panel', 'url' => ['panel/index']],
                 ['label' => 'Calendario', 'url' => ['calendario/index']],
                 ['label' => 'Entregas', 'url' => ['panel/entregas']],
-                ['label' => 'Gastos', 'url' => ['site/gastos']],
+                ['label' => 'Gastos', 'url' => ['gastos/index']],
                 ['label' => 'Mensajes', 'url' => ['site/mensajes']],
-                ['label' => 'Documentos', 'url' => ['site/documentos']],
+                ['label' => 'Documentos', 'url' => ['documento/index']],
                 ['label' => 'Listas', 'url' => ['panel/listas']],
-                ['label' => 'Menores', 'url'=>['menor/menores']],
-                ['label' => 'Ayuda/FAQ', 'url' => ['panel/ayuda']],
             ]
         ]);
         ?>
@@ -80,7 +77,7 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                     <li><h6 class="dropdown-header">Rol: <?= Html::encode(ucfirst($user->rol)) ?></h6></li>
-                    <li><a class="dropdown-item" href="<?= Url::to(['panel/grupo']) ?>"><i class="bi bi-plus-circle me-2"></i>Crear / Unirse a Acuerdo</a></li>
+                    <li><a class="dropdown-item" href="<?= Url::to(['site/grupo']) ?>"><i class="bi bi-plus-circle me-2"></i>Crear / Unirse a Acuerdo</a></li>
                     <li><a class="dropdown-item" href="<?= Url::to(['panel/menores']) ?>"><i class="bi bi-people me-2"></i>Menores y Responsables</a></li>
                     <li><a class="dropdown-item" href="<?= Url::to(['panel/perfil']) ?>"><i class="bi bi-gear me-2"></i>Mi Perfil</a></li>
                     <li><hr class="dropdown-divider"></li>
