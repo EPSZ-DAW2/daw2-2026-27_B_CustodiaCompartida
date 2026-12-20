@@ -44,7 +44,7 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
                 ['label' => 'Panel', 'url' => ['panel/index']],
                 ['label' => 'Calendario', 'url' => ['calendario/index']],
                 ['label' => 'Entregas', 'url' => ['panel/entregas']],
-                ['label' => 'Gastos', 'url' => ['site/gastos']],
+                ['label' => 'Gastos', 'url' => ['gastos/index']],
                 ['label' => 'Mensajes', 'url' => ['site/mensajes']],
                 ['label' => 'Documentos', 'url' => ['documento/index']],
                 ['label' => 'Listas', 'url' => ['panel/listas']],
