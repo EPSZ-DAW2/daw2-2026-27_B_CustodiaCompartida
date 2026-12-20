@@ -390,19 +390,25 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                                             Propuesto por <strong><?= $p->usuario ? Html::encode($p->usuario->nombre) : '-' ?></strong>
                                         </div>
                                     </div>
-                                    <div class="d-flex gap-1 flex-shrink-0">
-                                        <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'aprobar'], 'post', ['class' => 'd-inline']) ?>
-                                        <button type="submit" class="btn btn-sm btn-success" title="Aceptar propuesta">
-                                            <i class="bi bi-check-lg"></i>
-                                        </button>
-                                        <?= Html::endForm() ?>
+                                    <?php if ((int) $p->idUsuario === (int) Yii::$app->user->id): ?>
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle flex-shrink-0">
+                                            Esperando respuesta
+                                        </span>
+                                    <?php else: ?>
+                                        <div class="d-flex gap-1 flex-shrink-0">
+                                            <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'aprobar'], 'post', ['class' => 'd-inline']) ?>
+                                            <button type="submit" class="btn btn-sm btn-success" title="Aceptar propuesta">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                            <?= Html::endForm() ?>
 
-                                        <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'denegar'], 'post', ['class' => 'd-inline']) ?>
-                                        <button type="submit" class="btn btn-sm btn-danger" title="Rechazar propuesta">
-                                            <i class="bi bi-x-lg"></i>
-                                        </button>
-                                        <?= Html::endForm() ?>
-                                    </div>
+                                            <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'denegar'], 'post', ['class' => 'd-inline']) ?>
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Rechazar propuesta">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                            <?= Html::endForm() ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         <?php endforeach; ?>

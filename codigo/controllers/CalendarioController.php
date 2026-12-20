@@ -195,6 +195,12 @@ class CalendarioController extends Controller
             throw new NotFoundHttpException('El evento solicitado no existe.');
         }
 
+        // el mismo usuario que propuso el evento no debe poder aprobarlo o rechazarlo
+        if ((int) $evento->idUsuario === (int) Yii::$app->user->id) {
+            Yii::$app->session->setFlash('warning', 'No puedes aprobar ni rechazar tu propia propuesta. Debe hacerlo el otro progenitor.');
+            return $this->redirect(['index']);
+        }
+
         if ($accion === 'aprobar') {
             $evento->aprobacion = EventoCalendario::APROBACION_APROBADO;
             $evento->fAprobacion = date('Y-m-d H:i:s');
