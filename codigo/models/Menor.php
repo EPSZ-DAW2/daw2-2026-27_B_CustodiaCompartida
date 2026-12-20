@@ -93,17 +93,24 @@ class Menor extends \yii\db\ActiveRecord
         return $this->hasOne(AcuerdoCustodia::class, ['idCustodia' => 'idCustodia']);
     }
 
-    public static function obtenerPorCustodias( $idCustodias):array{
+    public static function obtenerPorCustodias( $idCustodia):array{
         //comprobamos si el usuario tiene alguna custodia
-        if($idCustodias===0){
+        if($idCustodia===0){
             return [];
         }
 
         //en caso de que exista, devolvemos la información
         return self::find()
-            ->where(['idCustodia' => $idCustodias])
+            ->where(['idCustodia' => $idCustodia])
             ->indexBy('idMenor')
             ->asArray()
             ->all();
+    }
+
+    public static function obtenerMenorPorId($idMenor){
+        return self::find()
+            ->select(['nombre','apellidos'])
+            ->where(['idMenor'=>$idMenor])
+            ->one();
     }
 }

@@ -1,6 +1,10 @@
 <?php
 /** @var yii\web\View $this */
 use yii\helpers\Url;
+use yii\helpers\Html;
+
+$idHijoActual = Yii::$app->session->get('idHijo');
+$idHilo=Yii::$app->request->get('idHilo');
 
 $this->title = 'Mensajería por Temas';
 ?>
@@ -11,7 +15,27 @@ $this->title = 'Mensajería por Temas';
         <div class="d-flex align-items-center gap-2 mb-1">
             <h1 class="h3 fw-bold mb-0">Mensajería por Temas</h1>
         </div>
-        <p class="text-muted small mb-0">Comunicaciones del acuerdo de <strong>Pepio Nieto Ramos</strong></p>
+        <p class="text-muted small mb-0">Comunicaciones del acuerdo de: 
+            <strong>
+                <?php if (!empty($idHijoActual) && isset($hijos[$idHijoActual])): ?>
+                    <?= Html::encode($hijos[$idHijoActual]['nombre'] . ' ' . $hijos[$idHijoActual]['apellidos']) ?>
+                <?php else: ?>
+                    Todos los menores
+                <?php endif; ?>
+            <strong>
+        </p>
+            <?= Html::beginForm(['site/cambiar-hijo-mensaje'],'post',['class' => 'd-flex align-items-center'])?>  
+                <?php if(!empty($hijos)):?>
+                    <select name="idHijo" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="0" <?= empty($idHijoActual) ? 'selected' : '' ?>>Todos los hilos</option>
+                        <?php foreach($hijos as $hijo): ?>
+                            <option value="<?= $hijo['idMenor'] ?>" <?= ($idHijoActual == $hijo['idMenor']) ? 'selected' : '' ?>>
+                                <?= Html::encode($hijo['nombre'].' '.$hijo['apellidos']) ?>
+                            </option>
+                        <?php endforeach ?>
+                    </select>
+                <?php endif?>
+            <?= Html::endForm()?>
     </div>
 
     <div class="d-flex flex-wrap gap-2">
@@ -23,19 +47,9 @@ $this->title = 'Mensajería por Temas';
 
 <!-- Filtros de hilos: búsqueda, tema, menor y estado -->
 <div class="card card-soft p-3 mb-4">
-    <form action="<?= Url::to(['site/mensajes']) ?>" method="get">
-        <input type="hidden" name="r" value="site/mensajes">
+    <form action="<?= Url::to(['mensaje/mensajes']) ?>" method="get">
+        <input type="hidden" name="r" value="mensaje/mensajes">
         <div class="row g-2 align-items-end small">
-            <div class="col-12 col-md-4">
-                <label class="form-label fw-semibold text-muted mb-1">Buscar hilo</label>
-                <div class="input-group input-group-sm">
-                    <input type="text" name="q" class="form-control form-control-sm" placeholder="Ej: pediatra, excursión, recibo...">
-                    <button class="btn btn-outline-secondary" type="submit" title="Buscar">
-                        <i class="bi bi-search"></i>
-                    </button>
-                </div>
-            </div>
-
             <div class="col-6 col-md-3">
                 <label class="form-label fw-semibold text-muted mb-1">Tema</label>
                 <select name="tipo" class="form-select form-select-sm">
@@ -66,11 +80,13 @@ $this->title = 'Mensajería por Temas';
                     <option value="inactivo">Inactivo</option>
                 </select>
             </div>
-
-            <div class="col-4 col-md-1 text-end">
-                <a href="<?= Url::to(['site/mensajes']) ?>" class="btn btn-sm btn-light border w-100" title="Limpiar filtros" aria-label="Limpiar filtros">
+            <div class="col-4 col-md-2 d-flex gap-2">
+                <a href="<?= Url::to(['mensaje/mensajes']) ?>" class="btn btn-sm btn-light border w-100" title="Limpiar filtros" aria-label="Limpiar filtros">
                     <i class="bi bi-arrow-counterclockwise"></i>
                 </a>
+                <button type="submit" class="btn btn-sm btn-primary w-100" title="Aplicar filtros" aria-label="Aplicar filtros">
+                    Filtrar
+                </button>
             </div>
         </div>
     </form>
@@ -85,61 +101,26 @@ $this->title = 'Mensajería por Temas';
             </div>
 
             <div class="d-flex flex-column gap-2 flex-grow-1 small">
-                <a href="#" class="text-decoration-none text-dark p-3 rounded border border-primary bg-primary-subtle bg-opacity-10">
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                        <span class="fw-bold text-truncate">
-                            <i class="bi bi-square-fill text-danger me-1" title="Salud"></i>Revisión pediatra 16 Dic
-                        </span>
-                        <span class="badge bg-success-subtle text-success flex-shrink-0">Activo</span>
-                    </div>
-                    <div class="text-muted text-truncate mb-1">Manuel: Perfecto, llevo la cartilla de vacunas.</div>
-                    <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.72rem;">
-                        <span><i class="bi bi-person-fill me-1"></i>Incluye menor</span>
-                        <span>19 Dic · 18:15 h</span>
-                    </div>
-                </a>
-
-                <a href="#" class="text-decoration-none text-dark p-3 rounded border bg-light">
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                        <span class="fw-bold text-truncate">
-                            <i class="bi bi-square-fill text-primary me-1" title="Educación"></i>Excursión del colegio
-                        </span>
-                        <span class="badge bg-success-subtle text-success flex-shrink-0">Activo</span>
-                    </div>
-                    <div class="text-muted text-truncate mb-1">Lucía: Ya he subido la autorización a Documentos.</div>
-                    <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.72rem;">
-                        <span><i class="bi bi-person-fill me-1"></i>Incluye menor</span>
-                        <span>17 Dic · 11:40 h</span>
-                    </div>
-                </a>
-
-                <a href="#" class="text-decoration-none text-dark p-3 rounded border bg-light">
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                        <span class="fw-bold text-truncate">
-                            <i class="bi bi-square-fill text-success me-1" title="Gastos"></i>Cuota baloncesto diciembre
-                        </span>
-                        <span class="badge bg-success-subtle text-success flex-shrink-0">Activo</span>
-                    </div>
-                    <div class="text-muted text-truncate mb-1">Manuel: Ya he subido el recibo a Gastos.</div>
-                    <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.72rem;">
-                        <span>Solo progenitores</span>
-                        <span>14 Dic · 09:20 h</span>
-                    </div>
-                </a>
-
-                <a href="#" class="text-decoration-none text-dark p-3 rounded border bg-light opacity-75">
-                    <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                        <span class="fw-bold text-truncate">
-                            <i class="bi bi-square-fill text-info me-1" title="Calendario"></i>Cambio turno puente de diciembre
-                        </span>
-                        <span class="badge bg-secondary-subtle text-secondary flex-shrink-0">Inactivo</span>
-                    </div>
-                    <div class="text-muted text-truncate mb-1">Lucía: Todo ok, ya está actualizado.</div>
-                    <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.72rem;">
-                        <span>Solo progenitores</span>
-                        <span>02 Dic · 20:05 h</span>
-                    </div>
-                </a>
+                <?php if(!empty($hilos)):?>
+                    <?php foreach($hilos as $hilo):?>
+                        <a href="<?= Url::to(['/mensaje/mensajes', 'idHilo' => $hilo['idHilo']]) ?>" class="text-decoration-none text-dark p-3 rounded border border-primary bg-primary-subtle bg-opacity-10">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                <span class="fw-bold text-truncate">
+                                    <i class="bi bi-square-fill text-danger me-1" title="<?=Html::encode($hilo['tipo'])?>"></i><?=Html::encode($hilo['tipo'])?>
+                                </span>
+                                <span class="badge bg-success-subtle text-success flex-shrink-0"><?=Html::encode($hilo['estado'])?></span>
+                            </div>
+                            <div class="text-muted text-truncate mb-1">Manuel: Perfecto, llevo la cartilla de vacunas.</div>
+                            <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.72rem;">
+                                <span><i class="bi bi-person-fill me-1"></i><?php $hilo['menor'] ? 'Incluye menor' : 'No Incluye menor' ?></span>
+                                <span>19 Dic · 18:15 h</span>
+                            </div>
+                        </a>
+                    <?php endforeach ?>
+                <?php endif?>
+                <?php if(empty($hilos)):?>
+                    <p>Inicia una conversación.</p>
+                <?php endif?>
             </div>
 
             <!-- Leyenda de temas -->
@@ -166,22 +147,27 @@ $this->title = 'Mensajería por Temas';
 
     <!-- Vista del hilo seleccionado -->
     <div class="col-lg-8">
+        <?php if(!empty($mensajes)):?>
         <div class="card card-soft d-flex flex-column h-100">
             <!-- Cabecera del hilo activo -->
             <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-square-fill text-danger" title="Salud"></i>
-                        <h2 class="h6 fw-bold mb-0">Revisión pediatra 16 Dic</h2>
-                        <span class="badge bg-success-subtle text-success">Activo</span>
+                        <i class="bi bi-square-fill text-danger" title="tipo"></i>
+                        <h2 class="h6 fw-bold mb-0"><?= Html::encode($hilos[$idHilo]['tipo']) ?></h2>
+                        <span class="badge bg-success-subtle text-success"><?= Html::encode($hilos[$idHilo]['estado']) ?></span>
                     </div>
                     <div class="text-muted small mt-1">
-                        Creado por <strong>Lucía Ramos Carrión</strong> | Incluye al menor: <strong>Pepio Nieto Ramos</strong>
+                        <?php if($hilos[$idHilo]['menor']):?>
+                            Incluye al menor
+                        <?php else: ?>
+                            No incluye al menor
+                        <?php endif?>
                     </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-light border" title="Cerrar hilo">
-                    <i class="bi bi-archive me-1"></i> Cerrar hilo
-                </button>
+            <a href="<?= Url::to(['mensaje/cerrar', 'idHilo' => $idHilo]) ?>" class="btn btn-sm btn-light border" title="Cerrar hilo">
+                <i class="bi bi-archive me-1"></i> Cerrar hilo
+            </a>
             </div>
 
             <!-- Aviso -->
@@ -190,52 +176,45 @@ $this->title = 'Mensajería por Temas';
             </div>
 
             <!-- Listado de mensajes del hilo -->
-            <div class="p-4 d-flex flex-column gap-3 flex-grow-1 small" style="max-height: 460px; overflow-y: auto;">
-                <div class="p-3 border bg-light" style="max-width: 85%;">
-                    <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
-                        <span class="fw-bold text-dark">Lucía Ramos Carrión</span>
-                        <span class="text-muted" style="font-size: 0.72rem;">15 Dic 2026 · 10:12 h</span>
-                    </div>
-                    <p class="mb-2 text-dark">
-                        Hola Manuel, mañana miércoles 16 tenemos la revisión del pediatra a las 09:30 h en el Centro de salud. ¿Puedes llevar la cartilla de vacunación?
-                    </p>
-                    <div class="text-muted text-end" style="font-size: 0.72rem;">
-                        <i class="bi bi-check2-all text-primary me-1"></i>Visto el 15 Dic 2026 a las 10:45 h
-                    </div>
+                <div class="p-4 d-flex flex-column gap-3 flex-grow-1 small" style="max-height: 460px; overflow-y: auto;">
+                    <?php foreach($mensajes as $mensaje):?>
+                        <?php if($mensaje['emisor']!=Yii::$app->user->id):?>
+                            <div class="p-3 border bg-light" style="max-width: 85%;">
+                                <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
+                                    <span class="fw-bold text-dark">Lucía Ramos Carrión</span>
+                                    <span class="text-muted" style="font-size: 0.72rem;"><?= Html::encode($mensaje['fecha']) ?></span>
+                                </div>
+                                <p class="mb-2 text-dark">
+                                    <?= Html::encode($mensaje['contenido'])?>
+                                </p>
+                            </div>
+                        <?php else:?>
+                            <div class="p-3 border border-primary-subtle bg-primary-subtle bg-opacity-10 align-self-end" style="max-width: 85%;">
+                                <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
+                                    <span class="fw-bold text-dark">Manuel Nieto Prieto (Tú)</span>
+                                    <span class="text-muted" style="font-size: 0.72rem;"><?= Html::encode($mensaje['fecha']) ?></span>
+                                </div>
+                                <p class="mb-2 text-dark">
+                                    <?= Html::encode($mensaje['contenido']) ?>
+                                </p>
+                                <div class="text-muted text-end" style="font-size: 0.72rem;">
+                                    <?php if (!empty($mensaje['fVisto'])): ?>
+                                        <i class="bi bi-check2-all text-primary me-1"></i>
+                                        Visto el <?= Yii::$app->formatter->asDatetime($mensaje['fVisto'], 'php:d M Y \a \l\a\s H:i') ?> h
+                                    <?php else: ?>
+                                        <i class="bi bi-check2 me-1"></i>Enviado
+                                    <?php endif ?>
+                                </div>
+                            </div>
+                        <?php endif?>
+                    <?php endforeach ?>
                 </div>
-
-                <div class="p-3 border border-primary-subtle bg-primary-subtle bg-opacity-10 align-self-end" style="max-width: 85%;">
-                    <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
-                        <span class="fw-bold text-dark">Manuel Nieto Prieto (Tú)</span>
-                        <span class="text-muted" style="font-size: 0.72rem;">15 Dic 2026 · 10:47 h</span>
-                    </div>
-                    <p class="mb-2 text-dark">
-                        Sí, perfecto. La tengo guardada en la mochila de Pepio y allí estaré a las 09:20 h.
-                    </p>
-                    <div class="text-muted text-end" style="font-size: 0.72rem;">
-                        <i class="bi bi-check2-all text-primary me-1"></i>Visto el 15 Dic 2026 a las 11:02 h
-                    </div>
-                </div>
-
-                <div class="p-3 border border-primary-subtle bg-primary-subtle bg-opacity-10 align-self-end" style="max-width: 85%;">
-                    <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
-                        <span class="fw-bold text-dark">Manuel Nieto Prieto (Tú)</span>
-                        <span class="text-muted" style="font-size: 0.72rem;">19 Dic 2026 · 18:15 h</span>
-                    </div>
-                    <p class="mb-2 text-dark">
-                        He añadido el informe del pediatra a la sección de documentos médicos.
-                    </p>
-                    <div class="text-muted text-end" style="font-size: 0.72rem;">
-                        <i class="bi bi-check2 me-1"></i>Enviado (pendiente de lectura)
-                    </div>
-                </div>
-            </div>
 
             <!-- Formulario para enviar nuevo mensaje -->
             <div class="p-3 border-top bg-light">
-                <form action="<?= Url::to(['site/mensajes']) ?>" method="post">
+                <form action="<?= Url::to(['mensaje/enviar']) ?>" method="post">
                     <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
-                    <input type="hidden" name="Mensaje[idHilo]" value="1">
+                    <input type="hidden" name="Mensaje[idHilo]" value="<?=$idHilo?>">
                     <div class="mb-2">
                         <label class="form-label small fw-semibold text-muted mb-1">Nuevo mensaje</label>
                         <textarea name="Mensaje[contenido]" class="form-control form-control-sm" rows="2" placeholder="Escribe un mensaje en este hilo..." required></textarea>
@@ -248,6 +227,15 @@ $this->title = 'Mensajería por Temas';
                 </form>
             </div>
         </div>
+        <?php else:?>
+            <div class="d-flex flex-column justify-content-center align-items-center text-center h-100 p-5 text-muted bg-light">
+                <i class="bi bi-chat-square-text fs-1 mb-3 opacity-50"></i>
+                <h6 class="fw-semibold mb-1">Ningún hilo seleccionado</h6>
+                <p class="small mb-0">
+                    Selecciona una conversación de la lista para ver los mensajes o crea un nuevo hilo.
+                </p>
+            </div>
+        <?php endif?>
     </div>
 </div>
 
@@ -259,7 +247,7 @@ $this->title = 'Mensajería por Temas';
                 <h5 class="modal-title fw-bold">Nuevo Hilo de Comunicación</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
-            <form action="<?= Url::to(['site/mensajes']) ?>" method="post">
+            <form action="<?= Url::to(['/mensaje/crear']) ?>" method="post">
                 <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
                 <div class="modal-body">
                     <div class="row g-3 mb-3">
@@ -274,11 +262,23 @@ $this->title = 'Mensajería por Temas';
                                 <option value="general" selected>General</option>
                             </select>
                         </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Asociar menor *</label>
+                                <?php if(!empty($hijos)):?>
+                                    <select name="HiloComunicacion[idMenor]" class="form-select form-select-sm">
+                                        <?php foreach($hijos as $hijo): ?>
+                                            <option value="<?= $hijo['idMenor'] ?>">
+                                                <?= Html::encode($hijo['nombre'].' '.$hijo['apellidos']) ?>
+                                            </option>
+                                        <?php endforeach ?>
+                                    </select>
+                                <?php endif?>
+                        </div>
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="form-check mb-2">
                                 <input class="form-check-input" type="checkbox" name="HiloComunicacion[menor]" value="1" id="checkMenorHilo" checked>
                                 <label class="form-check-label small fw-semibold" for="checkMenorHilo">
-                                    Asociar al menor (Pepio)
+                                    Asociar al menor
                                 </label>
                             </div>
                         </div>

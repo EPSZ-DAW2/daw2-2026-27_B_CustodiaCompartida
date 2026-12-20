@@ -197,6 +197,18 @@ class SiteController extends Controller
         return $this->redirect(Yii::$app->request->referrer ?: ['menor/obtener-menores']);
     }
 
+    public function actionCambiarHijoMensaje(){
+        $idHijo=Yii::$app->request->post('idHijo');
+
+        if($idHijo!==null){
+            Yii::$app->session->set('idHijo',(int)$idHijo);
+        }else{
+            Yii::$app->session->set('idHijo',(int)0);
+        }
+        
+        return $this->redirect(Yii::$app->request->referrer ?: ['menor/obtener-menores']);
+    }
+
     /**
      * Displays about page.
      *
