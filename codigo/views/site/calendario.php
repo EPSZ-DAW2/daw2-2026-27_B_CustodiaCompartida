@@ -25,11 +25,29 @@ $tipoMeta = [
     EventoCalendario::TIPO_ACTIVIDAD => ['label' => 'Actividad', 'colorClass' => '', 'style' => 'color: #E67E22;'],
 ];
 
-// Agrupar eventos por día (año-mes-dia)
+// Agrupar eventos por día (incluyendo eventos de varios días)
 $eventosPorDia = [];
 foreach ($eventos as $ev) {
-    if ($ev->fInicio) {
-        $fechaKey = date('Y-m-d', strtotime($ev->fInicio));
+    if (!$ev->fInicio) {
+        continue;
+    }
+
+    $inicioTs = strtotime(date('Y-m-d', strtotime($ev->fInicio)));
+
+    // Sacar fFin de la tabla hija correspondiente (vacaciones, turno o actividad)
+    $fFinRaw = $ev->vacaciones->fFin
+        ?? $ev->turno->fFin
+        ?? $ev->actividad->fFin
+        ?? $ev->fInicio;
+
+    $finTs = strtotime(date('Y-m-d', strtotime($fFinRaw)));
+    if ($finTs < $inicioTs) {
+        $finTs = $inicioTs;
+    }
+
+    // Meter el evento en cada uno de los días del rango
+    for ($ts = $inicioTs; $ts <= $finTs; $ts = strtotime('+1 day', $ts)) {
+        $fechaKey = date('Y-m-d', $ts);
         $eventosPorDia[$fechaKey][] = $ev;
     }
 }
@@ -180,7 +198,7 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
         <div class="card card-soft p-4">
             <!-- Selector de mes y formato temporal -->
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div class="btn-group btn-group-sm">
+                <div id="nav-meses" class="btn-group btn-group-sm <?= (($vista ?? 'mensual') !== 'mensual') ? 'invisible' : '' ?>">
                     <a href="<?= Url::to(['calendario/index', 'mes' => $mesAnt, 'anio' => $anioAnt]) ?>" class="btn btn-light border"><i class="bi bi-chevron-left"></i></a>
                     <a href="<?= Url::to(['calendario/index', 'mes' => (int)date('n'), 'anio' => (int)date('Y')]) ?>" class="btn btn-light border fw-semibold">Este mes</a>
                     <a href="<?= Url::to(['calendario/index', 'mes' => $mesSig, 'anio' => $anioSig]) ?>" class="btn btn-light border"><i class="bi bi-chevron-right"></i></a>
@@ -190,20 +208,20 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
 
                 <ul class="nav nav-pills nav-fill bg-light p-1 rounded border small" id="tabsVistaCalendario" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active py-1 px-2" id="tab-mensual" data-bs-toggle="pill" data-bs-target="#vista-mensual" type="button" role="tab">Mensual</button>
+                        <button class="nav-link <?= (($vista ?? 'mensual') === 'mensual') ? 'active' : '' ?> py-1 px-2" id="tab-mensual" data-bs-toggle="pill" data-bs-target="#vista-mensual" type="button" role="tab">Mensual</button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link py-1 px-2" id="tab-semanal" data-bs-toggle="pill" data-bs-target="#vista-semanal" type="button" role="tab">Semanal</button>
+                        <button class="nav-link <?= (($vista ?? 'mensual') === 'semanal') ? 'active' : '' ?> py-1 px-2 id="tab-semanal" data-bs-toggle="pill" data-bs-target="#vista-semanal" type="button" role="tab">Semanal</button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link py-1 px-2" id="tab-diaria" data-bs-toggle="pill" data-bs-target="#vista-diaria" type="button" role="tab">Diaria</button>
+                        <button class="nav-link <?= (($vista ?? 'mensual') === 'diaria') ? 'active' : '' ?> py-1 px-2" id="tab-diaria" data-bs-toggle="pill" data-bs-target="#vista-diaria" type="button" role="tab">Diaria</button>
                     </li>
                 </ul>
             </div>
 
             <div class="tab-content">
                 <!-- Opción de vista Mensual -->
-                <div class="tab-pane fade show active" id="vista-mensual" role="tabpanel">
+                <div class="tab-pane fade <?= (($vista ?? 'mensual') === 'mensual') ? 'show active' : '' ?>" id="vista-mensual" role="tabpanel">
                     <div class="table-responsive">
                         <table class="table table-bordered align-top mb-0" style="table-layout: fixed; min-width: 600px;">
                             <thead class="table-light text-center small text-muted">
@@ -256,11 +274,27 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                                                 <?php if (!empty($eventosPorDia[$fechaStr])): ?>
                                                     <?php foreach ($eventosPorDia[$fechaStr] as $ev):
                                                         $meta = $tipoMeta[$ev->tipo] ?? ['label' => ucfirst($ev->tipo), 'colorClass' => 'text-secondary', 'style' => ''];
-                                                        $hora = $ev->fInicio ? date('H:i', strtotime($ev->fInicio)) : '';
                                                         $nombreUsuario = $ev->usuario ? $ev->usuario->nombre : '';
+
+                                                        $fechaInicio = $ev->fInicio ? date('Y-m-d', strtotime($ev->fInicio)) : $fechaStr;
+                                                        $fFinRaw = $ev->vacaciones->fFin
+                                                            ?? $ev->turno->fFin
+                                                            ?? $ev->actividad->fFin
+                                                            ?? $ev->fInicio;
+                                                        $fechaFin = $fFinRaw ? date('Y-m-d', strtotime($fFinRaw)) : $fechaInicio;
+
+                                                        if ($fechaInicio === $fechaFin) {
+                                                            $hora = $ev->fInicio ? date('H:i', strtotime($ev->fInicio)) : '';
+                                                        } elseif ($fechaStr === $fechaInicio) {
+                                                            $hora = $ev->fInicio ? date('H:i', strtotime($ev->fInicio)) : '';
+                                                        } elseif ($fechaStr === $fechaFin) {
+                                                            $hora = $fFinRaw ? 'Hasta ' . date('H:i', strtotime($fFinRaw)) : '';
+                                                        } else {
+                                                            $hora = '';
+                                                        }
                                                         ?>
                                                         <div class="badge bg-light text-dark border text-start text-wrap text-break mw-100"
-                                                             title="<?= Html::encode($hora . ' ' . $meta['label'] . ' - ' . $nombreUsuario) ?>">
+                                                            title="<?= Html::encode(trim($hora . ' ' . $meta['label']) . ' - ' . $nombreUsuario) ?>">
                                                             <i class="bi bi-square-fill <?= $meta['colorClass'] ?> me-1" style="<?= $meta['style'] ?>"></i>
                                                             <?= Html::encode(trim($hora . ' ' . $meta['label'])) ?>
                                                         </div>
@@ -281,12 +315,61 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                 </div>
 
                 <!-- Vista Semanal (para ver la lista de eventos del rango filtrado) -->
-                <div class="tab-pane fade" id="vista-semanal" role="tabpanel">
+                <?php
+                    $lunesTs = strtotime($semana ?? 'monday this week');
+                    if ((int) date('N', $lunesTs) !== 1) {
+                        $lunesTs = strtotime('monday this week', $lunesTs);
+                    }
+                    $lunesSemana = date('Y-m-d', $lunesTs);
+                    $domingoSemana = date('Y-m-d', strtotime('+6 days', $lunesTs));
+
+                    $semanaAnt = date('Y-m-d', strtotime('-7 days', $lunesTs));
+                    $semanaSig = date('Y-m-d', strtotime('+7 days', $lunesTs));
+                    $semanaActual = date('Y-m-d', strtotime('monday this week'));
+
+                    // También ajustamos mes/anio del enlace si la semana cae en otro mes
+                    $mesAntSem = (int) date('n', strtotime($semanaAnt));
+                    $anioAntSem = (int) date('Y', strtotime($semanaAnt));
+                    $mesSigSem = (int) date('n', strtotime($semanaSig));
+                    $anioSigSem = (int) date('Y', strtotime($semanaSig));
+                    $mesActSem = (int) date('n', strtotime($semanaActual));
+                    $anioActSem = (int) date('Y', strtotime($semanaActual));
+
+                    $eventosSemana = array_filter($eventos, static function ($ev) use ($lunesSemana, $domingoSemana): bool {
+                        if (!$ev->fInicio) {
+                            return false;
+                        }
+                        $fechaEv = date('Y-m-d', strtotime($ev->fInicio));
+                        return $fechaEv >= $lunesSemana && $fechaEv <= $domingoSemana;
+                    });
+                ?>
+                <div class="tab-pane fade <?= (($vista ?? 'mensual') === 'semanal') ? 'show active' : '' ?>" id="vista-semanal" role="tabpanel">
+                    <div class="border rounded p-3 bg-light mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                        <div class="btn-group btn-group-sm">
+                            <a href="<?= Url::to(['calendario/index', 'vista' => 'semanal', 'semana' => $semanaAnt, 'mes' => $mesAntSem, 'anio' => $anioAntSem]) ?>" class="btn btn-white border bg-white" title="Semana anterior">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                            <a href="<?= Url::to(['calendario/index', 'vista' => 'semanal', 'semana' => $semanaActual, 'mes' => $mesActSem, 'anio' => $anioActSem]) ?>" class="btn btn-white border bg-white fw-semibold">
+                                Esta semana
+                            </a>
+                            <a href="<?= Url::to(['calendario/index', 'vista' => 'semanal', 'semana' => $semanaSig, 'mes' => $mesSigSem, 'anio' => $anioSigSem]) ?>" class="btn btn-white border bg-white" title="Semana siguiente">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="fw-bold">
+                            Semana del <?= date('d/m/Y', strtotime($lunesSemana)) ?> al <?= date('d/m/Y', strtotime($domingoSemana)) ?>
+                        </div>
+
+                        <span class="badge bg-white text-muted border rounded-pill">
+                            <?= count($eventosSemana) ?> <?= count($eventosSemana) === 1 ? 'evento' : 'eventos' ?>
+                        </span>
+                    </div>
                     <div class="d-flex flex-column gap-2 small">
-                        <?php if (empty($eventos)): ?>
-                            <div class="p-3 border rounded text-muted text-center">No hay eventos en el rango seleccionado.</div>
+                        <?php if (empty($eventosSemana)): ?>
+                            <div class="p-3 border rounded text-muted text-center">No hay eventos esta semana.</div>
                         <?php else: ?>
-                            <?php foreach ($eventos as $ev):
+                            <?php foreach ($eventosSemana as $ev):
                                 $meta = $tipoMeta[$ev->tipo] ?? ['label' => ucfirst($ev->tipo), 'colorClass' => 'text-secondary', 'style' => ''];
                                 ?>
                                 <div class="p-3 border rounded bg-light">
@@ -302,14 +385,30 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                                         Creado por: <strong><?= $ev->usuario ? Html::encode($ev->usuario->nombre) : '-' ?></strong> ·
                                         Estado: <strong><?= Html::encode(ucfirst($ev->aprobacion ?? 'espera')) ?></strong>
                                     </div>
+                                    <?php if ((int) $ev->idUsuario === (int) Yii::$app->user->id): ?>
+                                        <div class="mt-2 d-flex justify-content-end gap-1 d-print-none">
+                                            <?= Html::beginForm(['calendario/eliminar', 'id' => $ev->idEvento], 'post', [
+                                                'class' => 'd-inline',
+                                                'onsubmit' => "return confirm('¿Seguro que deseas eliminar este evento?');",
+                                            ]) ?>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Eliminar evento">
+                                                    <i class="bi bi-trash me-1"></i>Eliminar
+                                                </button>
+                                            <?= Html::endForm() ?>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
+                                
                             <?php endforeach; ?>
+                            
                         <?php endif; ?>
+                        
+                        
                     </div>
                 </div>
 
                 <!-- Vista Diaria (para ver los eventos de hoy) -->
-                <div class="tab-pane fade" id="vista-diaria" role="tabpanel">
+                <div class="tab-pane fade <?= (($vista ?? 'mensual') === 'diaria') ? 'show active' : '' ?>" id="vista-diaria" role="tabpanel">
                     <div class="border rounded p-3 bg-light mb-3 d-flex justify-content-between align-items-center">
                         <div class="fw-bold">Hoy, <?= date('d/m/Y') ?></div>
                     </div>
@@ -390,10 +489,20 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                                             Propuesto por <strong><?= $p->usuario ? Html::encode($p->usuario->nombre) : '-' ?></strong>
                                         </div>
                                     </div>
-                                    <?php if ((int) $p->idUsuario === (int) Yii::$app->user->id): ?>
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle flex-shrink-0">
-                                            Esperando respuesta
-                                        </span>
+                                   <?php if ((int) $p->idUsuario === (int) Yii::$app->user->id): ?>
+                                        <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                                Esperando respuesta
+                                            </span>
+                                            <?= Html::beginForm(['calendario/eliminar', 'id' => $p->idEvento], 'post', [
+                                                'class' => 'd-inline',
+                                                'onsubmit' => "return confirm('¿Seguro que deseas anular/eliminar esta propuesta?');",
+                                            ]) ?>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Anular propuesta">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            <?= Html::endForm() ?>
+                                        </div>
                                     <?php else: ?>
                                         <div class="d-flex gap-1 flex-shrink-0">
                                             <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'aprobar'], 'post', ['class' => 'd-inline']) ?>
@@ -496,7 +605,52 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                             <input type="datetime-local" name="fFin" class="form-control">
                         </div>
                     </div>
+
+                    <!-- campos según tipo de evento -->
+                    <div id="extra-turno" class="row g-3 mb-3 extra-campos">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold">Encargado / Receptor</label>
+                            <input type="text" name="encargado" class="form-control" placeholder="Ej: Manuel Nieto Prieto">
+                        </div>
+                    </div>
+
+                    <div id="extra-intercambio" class="row g-3 mb-3 extra-campos d-none">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Receptor</label>
+                            <input type="text" name="receptor" class="form-control" placeholder="Ej: Lucía Ramos Carrión">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Lista de cosas para la entrega</label>
+                            <input type="text" name="lista" class="form-control" placeholder="Ej: Mochila, ropa de abrigo">
+                        </div>
+                    </div>
+
+                    <div id="extra-vacaciones" class="row g-3 mb-3 extra-campos d-none">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold">Lugar</label>
+                            <input type="text" name="lugar_vacaciones" class="form-control" placeholder="Ej: Zamora">
+                        </div>
+                    </div>
+
+                    <div id="extra-cita" class="row g-3 mb-3 extra-campos d-none">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Lugar</label>
+                            <input type="text" name="lugar_cita" class="form-control" placeholder="Ej: Centro de salud">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Descripción</label>
+                            <input type="text" name="descripcion_cita" class="form-control" placeholder="Ej: Revisión con el pediatra">
+                        </div>
+                    </div>
+
+                    <div id="extra-actividad" class="row g-3 mb-3 extra-campos d-none">
+                        <div class="col-md-12">
+                            <label class="form-label small fw-semibold">Tipo de actividad</label>
+                            <input type="text" name="tipo_actividad" class="form-control" placeholder="Ej: Deporte, inglés, música...">
+                        </div>
+                    </div>
                 </div>
+
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-primary">Enviar propuesta</button>
@@ -505,3 +659,36 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selectTipo = document.querySelector('#modalProponerCambio select[name="tipo"]');
+    const bloques = document.querySelectorAll('#modalProponerCambio .extra-campos');
+
+    function actualizarCampos() {
+        bloques.forEach(b => b.classList.add('d-none'));
+        const activo = document.getElementById('extra-' + selectTipo.value);
+        if (activo) {
+            activo.classList.remove('d-none');
+        }
+    }
+
+    if (selectTipo) {
+        selectTipo.addEventListener('change', actualizarCampos);
+        actualizarCampos();
+    }
+});
+
+document.querySelectorAll('#tabsVistaCalendario button[data-bs-toggle="pill"]').forEach(function (tab) {
+    tab.addEventListener('shown.bs.tab', function (event) {
+        var navMeses = document.getElementById('nav-meses');
+        if (!navMeses) return;
+
+        if (event.target.id === 'tab-mensual') {
+            navMeses.classList.remove('invisible');
+        } else {
+            navMeses.classList.add('invisible');
+        }
+    });
+});
+</script>

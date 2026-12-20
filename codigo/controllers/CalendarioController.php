@@ -8,6 +8,11 @@ use Yii;
 use app\models\EventoCalendario;
 use app\models\Menor;
 use app\models\Usuario;
+use app\models\Vacaciones;
+use app\models\Turno;
+use app\models\Intercambio;
+use app\models\Cita;
+use app\models\Actividad;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
 use yii\web\Controller;
@@ -35,6 +40,8 @@ class CalendarioController extends Controller
                 'class' => VerbFilter::class,
                 'actions' => [
                     'crear' => ['post'],
+                    'editar' => ['post'],
+                    'eliminar' => ['post'],
                     'responder' => ['post'],
                 ],
             ],
@@ -77,12 +84,20 @@ class CalendarioController extends Controller
         $req = $this->request;
         $mes = (int) $req->get('mes', date('n'));
         $anio = (int) $req->get('anio', date('Y'));
+        $vista = (string) $req->get('vista', 'mensual');
+        $semana = (string) $req->get('semana', date('Y-m-d', strtotime('monday this week')));
         $idMenor = $req->get('idMenor');
         $tipo = $req->get('tipo');
         $idUsuarioFiltro = $req->get('idUsuario');
 
         $desde = $req->get('desde', sprintf('%04d-%02d-01', $anio, $mes));
         $hasta = $req->get('hasta', date('Y-m-t', strtotime($desde)));
+        
+        // si el usuario filtra manualmente por desde, mover la cuadrícula a ese mes y año
+        if ($req->get('desde') && ($tsDesde = strtotime((string) $desde)) !== false) {
+            $mes = (int) date('n', $tsDesde);
+            $anio = (int) date('Y', $tsDesde);
+        }
 
         // Consulta base de eventos del acuerdo (excluyendo los denegados)
         $query = EventoCalendario::find()
@@ -140,6 +155,8 @@ class CalendarioController extends Controller
             'idCustodia' => $idCustodia,
             'mes' => $mes,
             'anio' => $anio,
+            'vista' => $vista,
+            'semana' => $semana,
             'filtros' => [
                 'idMenor' => $idMenor,
                 'tipo' => $tipo,
@@ -174,7 +191,51 @@ class CalendarioController extends Controller
             $model->fInicio = date('Y-m-d H:i:s', strtotime($post['fInicio']));
         }
 
+        $fFin = !empty($post['fFin']) ? date('Y-m-d H:i:s', strtotime($post['fFin'])) : null;
+
         if ($model->save()) {
+            switch ($model->tipo) {
+                case EventoCalendario::TIPO_VACACIONES:
+                    $detalle = new Vacaciones();
+                    $detalle->idEvento = $model->idEvento;
+                    $detalle->fFin = $fFin;
+                    $detalle->lugar = trim((string) ($post['lugar_vacaciones'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_TURNO:
+                    $detalle = new Turno();
+                    $detalle->idEvento = $model->idEvento;
+                    $detalle->fFin = $fFin;
+                    $detalle->encargado = trim((string) ($post['encargado'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_INTERCAMBIO:
+                    $detalle = new Intercambio();
+                    $detalle->idEvento = $model->idEvento;
+                    $detalle->receptor = trim((string) ($post['receptor'] ?? ''));
+                    $detalle->lista = trim((string) ($post['lista'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_CITA:
+                    $detalle = new Cita();
+                    $detalle->idEvento = $model->idEvento;
+                    $detalle->lugar = trim((string) ($post['lugar_cita'] ?? ''));
+                    $detalle->descripcion = trim((string) ($post['descripcion_cita'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_ACTIVIDAD:
+                    $detalle = new Actividad();
+                    $detalle->idEvento = $model->idEvento;
+                    $detalle->tipo = trim((string) ($post['tipo_actividad'] ?? ''));
+                    $detalle->fFin = $fFin;
+                    $detalle->save(false);
+                    break;
+            }
+
             Yii::$app->session->setFlash('success', 'Propuesta de evento enviada correctamente.');
         } else {
             Yii::$app->session->setFlash('error', 'No se pudo guardar el evento: ' . implode(' ', $model->getFirstErrors()));
@@ -216,4 +277,105 @@ class CalendarioController extends Controller
         return $this->redirect(['index']);
     }
 
+    /**
+     * funcion para editar un evento existente (solo para su creador o si sigue en espera)
+     */
+    public function actionEditar(int $id): Response
+    {
+        $idCustodia = $this->getActiveCustodiaId();
+        $model = EventoCalendario::findOne(['idEvento' => $id, 'idCustodia' => $idCustodia]);
+
+        if (!$model) {
+            throw new NotFoundHttpException('El evento solicitado no existe.');
+        }
+
+        if ((int) $model->idUsuario !== (int) Yii::$app->user->id) {
+            Yii::$app->session->setFlash('warning', 'Solo puedes editar los eventos que tú has propuesto.');
+            return $this->redirect(['index']);
+        }
+
+        $post = $this->request->post();
+        $model->idMenor = (int) ($post['idMenor'] ?? $model->idMenor);
+
+        if (!empty($post['fInicio'])) {
+            $model->fInicio = date('Y-m-d H:i:s', strtotime($post['fInicio']));
+        }
+
+        // Si estaba aprobado y se modifica, vuelve a estado "espera" para que lo apruebe el otro progenitor
+        $model->aprobacion = EventoCalendario::APROBACION_ESPERA;
+        $model->fAprobacion = null;
+
+        $fFin = !empty($post['fFin']) ? date('Y-m-d H:i:s', strtotime($post['fFin'])) : null;
+
+        if ($model->save()) {
+            switch ($model->tipo) {
+                case EventoCalendario::TIPO_VACACIONES:
+                    $detalle = Vacaciones::findOne($model->idEvento) ?? new Vacaciones(['idEvento' => $model->idEvento]);
+                    $detalle->fFin = $fFin;
+                    $detalle->lugar = trim((string) ($post['lugar_vacaciones'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_TURNO:
+                    $detalle = Turno::findOne($model->idEvento) ?? new Turno(['idEvento' => $model->idEvento]);
+                    $detalle->fFin = $fFin;
+                    $detalle->encargado = trim((string) ($post['encargado'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_INTERCAMBIO:
+                    $detalle = Intercambio::findOne($model->idEvento) ?? new Intercambio(['idEvento' => $model->idEvento]);
+                    $detalle->receptor = trim((string) ($post['receptor'] ?? ''));
+                    $detalle->lista = trim((string) ($post['lista'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_CITA:
+                    $detalle = Cita::findOne($model->idEvento) ?? new Cita(['idEvento' => $model->idEvento]);
+                    $detalle->lugar = trim((string) ($post['lugar_cita'] ?? ''));
+                    $detalle->descripcion = trim((string) ($post['descripcion_cita'] ?? ''));
+                    $detalle->save(false);
+                    break;
+
+                case EventoCalendario::TIPO_ACTIVIDAD:
+                    $detalle = Actividad::findOne($model->idEvento) ?? new Actividad(['idEvento' => $model->idEvento]);
+                    $detalle->tipo = trim((string) ($post['tipo_actividad'] ?? ''));
+                    $detalle->fFin = $fFin;
+                    $detalle->save(false);
+                    break;
+            }
+
+            Yii::$app->session->setFlash('success', 'Evento actualizado y reenviado para aprobación.');
+        } else {
+            Yii::$app->session->setFlash('error', 'No se pudo actualizar el evento: ' . implode(' ', $model->getFirstErrors()));
+        }
+
+        return $this->redirect(['index']);
+    }
+
+    /**
+     * funcion que elimina un evento propuesto por el usuario (actual)
+     */
+    public function actionEliminar(int $id): Response
+    {
+        $idCustodia = $this->getActiveCustodiaId();
+        $evento = EventoCalendario::findOne(['idEvento' => $id, 'idCustodia' => $idCustodia]);
+
+        if (!$evento) {
+            throw new NotFoundHttpException('El evento solicitado no existe.');
+        }
+
+        if ((int) $evento->idUsuario !== (int) Yii::$app->user->id) {
+            Yii::$app->session->setFlash('warning', 'Solo puedes eliminar los eventos que tú has propuesto.');
+            return $this->redirect(['index']);
+        }
+
+        if ($evento->delete()) {
+            Yii::$app->session->setFlash('success', 'Evento eliminado correctamente.');
+        } else {
+            Yii::$app->session->setFlash('error', 'No se pudo eliminar el evento.');
+        }
+
+        return $this->redirect(['index']);
+    }
 }
