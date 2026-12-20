@@ -26,8 +26,8 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
                 ['label' => 'Inicio', 'url' => ['site/index']],
                 ['label' => 'Funcionalidades', 'url' => ['site/funcionalidades']],
                 ['label' => 'Seguridad y Privacidad', 'url' => ['site/privacidad']],
-                ['label' => 'Ayuda / FAQ', 'url' => ['site/ayuda']],
                 ['label' => 'Contacto', 'url' => ['site/contact']],
+                ['label' => 'Ayuda/FAQ', 'url' => ['panel/ayuda']],
             ]
         ]);
         ?>
@@ -41,13 +41,13 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
         echo Nav::widget([
             'options' => ['class' => 'navbar-nav me-auto mb-2 mb-xl-0'],
             'items' => [
-                ['label' => 'Panel', 'url' => ['site/dashboard']],
+                ['label' => 'Panel', 'url' => ['panel/index']],
                 ['label' => 'Calendario', 'url' => ['calendario/index']],
-                ['label' => 'Entregas', 'url' => ['site/entregas']],
+                ['label' => 'Entregas', 'url' => ['panel/entregas']],
                 ['label' => 'Gastos', 'url' => ['site/gastos']],
                 ['label' => 'Mensajes', 'url' => ['site/mensajes']],
-                ['label' => 'Documentos', 'url' => ['site/documentos']],
-                ['label' => 'Listas', 'url' => ['site/listas']],
+                ['label' => 'Documentos', 'url' => ['documento/index']],
+                ['label' => 'Listas', 'url' => ['panel/listas']],
             ]
         ]);
         ?>
@@ -79,7 +79,7 @@ $acuerdoActivo = Yii::$app->session->get('idCustodia');
                     <li><h6 class="dropdown-header">Rol: <?= Html::encode(ucfirst($user->rol)) ?></h6></li>
                     <li><a class="dropdown-item" href="<?= Url::to(['site/grupo']) ?>"><i class="bi bi-plus-circle me-2"></i>Crear / Unirse a Acuerdo</a></li>
                     <li><a class="dropdown-item" href="<?= Url::to(['menor/menores']) ?>"><i class="bi bi-people me-2"></i>Menores y Responsables</a></li>
-                    <li><a class="dropdown-item" href="<?= Url::to(['site/perfil']) ?>"><i class="bi bi-gear me-2"></i>Mi Perfil</a></li>
+                    <li><a class="dropdown-item" href="<?= Url::to(['panel/perfil']) ?>"><i class="bi bi-gear me-2"></i>Mi Perfil</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li>
                         <?= Html::beginForm(['/site/logout'], 'post', ['class' => 'd-inline']) ?>
