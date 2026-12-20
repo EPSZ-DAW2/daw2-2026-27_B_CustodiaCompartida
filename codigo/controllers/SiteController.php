@@ -184,6 +184,29 @@ class SiteController extends Controller
         return $this->render('contact', ['model' => $model]);
     }
 
+    public function actionContacto(): Response|string
+    {
+        $model = new ContactForm();
+
+        $contact = $model->load($this->request->post()) && $model->contact(
+            $this->mailer,
+            Yii::$app->params['adminEmail'],
+            Yii::$app->params['senderEmail'],
+            Yii::$app->params['senderName'],
+        );
+
+        if ($contact) {
+            Yii::$app->session->setFlash(
+                'success',
+                'Gracias por contactar con nosotros. Te responderemos lo antes posible.',
+            );
+
+            return $this->refresh();
+        }
+
+        return $this->render('contacto', ['model' => $model]);
+    }
+
     public function actionCambiarAcuerdo(){
         //obtenemos la opcion del cuestionario
         $idCustodia=Yii::$app->request->post('idCustodia');
@@ -195,6 +218,22 @@ class SiteController extends Controller
 
         //redirigimos a la misma página
         return $this->redirect(Yii::$app->request->referrer ?: ['menor/obtener-menores']);
+    }
+
+    /**
+     * Página pública: Funcionalidades.
+     */
+    public function actionFuncionalidades(): string
+    {
+        return $this->render('funcionalidades');
+    }
+
+    /**
+     * Página pública: Seguridad y Privacidad.
+     */
+    public function actionSeguridad(): string
+    {
+        return $this->render('seguridad');
     }
 
     /**

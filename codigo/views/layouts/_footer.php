@@ -9,7 +9,7 @@ use yii\helpers\Url;
         <div class="d-flex gap-3">
             <a href="<?= Url::to(['site/funcionalidades']) ?>" class="text-muted text-decoration-none">Funcionalidades</a>
             <a href="<?= Url::to(['site/seguridad']) ?>" class="text-muted text-decoration-none">Seguridad y Privacidad</a>
-            <a href="<?= Url::to(['site/ayuda']) ?>" class="text-muted text-decoration-none">Ayuda/FAQ</a>
+            <a href="<?= Url::to(['panel/ayuda']) ?>" class="text-muted text-decoration-none">Ayuda/FAQ</a>
             <a href="<?= Url::to(['site/contacto']) ?>" class="text-muted text-decoration-none">Contacto</a>
         </div>
     </div>
