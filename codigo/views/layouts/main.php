@@ -9,9 +9,10 @@ AppAsset::register($this);
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="<?= Yii::$app->language ?>" class="h-100">
+<html lang="<?= Yii::$app->language ?>" class="h-100" data-bs-theme="light">
 <head>
     <?= $this->render('_head') ?>
+    <meta name="color-scheme" content="light">
 </head>
 <body class="d-flex flex-column h-100">
 <?php $this->beginBody() ?>
