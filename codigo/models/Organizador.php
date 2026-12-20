@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace app\models;
 
 use DateTimeImmutable;
-use DateTimeZone;
-use Yii;
 
 /**
  * Consultas y operaciones de las vistas Panel, Entregas, Listas, Acuerdos,
@@ -17,8 +15,6 @@ use Yii;
  */
 final class Organizador
 {
-    /** Roles que pueden tener los miembros de un acuerdo (check de la tabla Usuario_Custodia). */
-    public const ROLES_MIEMBRO = ['progenitor', 'responsable'];
 
     private const ETIQUETAS_TIPO = [
         EventoCalendario::TIPO_VACACIONES => 'Vacaciones',
@@ -304,101 +300,6 @@ final class Organizador
     }
 
     // ---------------------------------------------------------------------
-    // Acuerdos: crear y unirse con código
-    // ---------------------------------------------------------------------
-
-    /**
-     * Crea un acuerdo, añade al usuario como progenitor y devuelve su id.
-     *
-     * @return array{0: int|null, 1: string|null} [idCustodia, mensaje de error]
-     */
-    public static function crearAcuerdo(int $idUsuario, string $porcentaje, bool $cuentaConjunta, string $iban): array
-    {
-        $porcentaje = trim($porcentaje);
-        if (!preg_match('/^\d{1,3}(\.\d{1,2})?$/', $porcentaje) || (float) $porcentaje > 100) {
-            return [null, 'Indica un porcentaje de gastos entre 0 y 100.'];
-        }
-
-        $transaccion = Yii::$app->db->beginTransaction();
-        try {
-            $acuerdo = new AcuerdoCustodia([
-                'codInvitacion' => self::generarCodigo(),
-                'estado' => AcuerdoCustodia::ESTADO_PENDIENTE,
-                'cuenta' => $cuentaConjunta ? 1 : 0,
-                'iban' => $cuentaConjunta && trim($iban) !== '' ? trim($iban) : null,
-            ]);
-            if (!$acuerdo->save()) {
-                $transaccion->rollBack();
-
-                return [null, implode(' ', $acuerdo->getFirstErrors())];
-            }
-
-            $miembro = new UsuarioCustodia([
-                'idCustodia' => $acuerdo->idCustodia,
-                'idUsuario' => $idUsuario,
-                'rol' => UsuarioCustodia::ROL_PROGENITOR,
-                'porcentajeGastos' => (float) $porcentaje,
-            ]);
-            if (!$miembro->save()) {
-                $transaccion->rollBack();
-
-                return [null, implode(' ', $miembro->getFirstErrors())];
-            }
-
-            $transaccion->commit();
-
-            return [(int) $acuerdo->idCustodia, null];
-        } catch (\Throwable $e) {
-            $transaccion->rollBack();
-            Yii::error($e->getMessage(), __METHOD__);
-
-            return [null, 'No se pudo crear el acuerdo. Inténtalo de nuevo.'];
-        }
-    }
-
-    /**
-     * Une al usuario a un acuerdo con su código de invitación (o lo selecciona si ya pertenece a él).
-     *
-     * @param string $rol 'progenitor' o 'responsable'
-     * @return array{0: int|null, 1: string|null} [idCustodia, mensaje de error]
-     */
-    public static function unirse(int $idUsuario, string $codigo, string $rol): array
-    {
-        $codigo = strtoupper(trim($codigo));
-        if ($codigo === '') {
-            return [null, 'Introduce el código de invitación.'];
-        }
-
-        $acuerdo = AcuerdoCustodia::findOne(['codInvitacion' => $codigo]);
-        if ($acuerdo === null) {
-            return [null, 'No existe ningún acuerdo con ese código.'];
-        }
-        $idCustodia = (int) $acuerdo->idCustodia;
-
-        if (self::rolEnAcuerdo($idUsuario, $idCustodia) !== null) {
-            return [$idCustodia, null];
-        }
-
-        $rol = in_array($rol, self::ROLES_MIEMBRO, true) ? $rol : 'progenitor';
-        $miembro = new UsuarioCustodia(['idCustodia' => $idCustodia, 'idUsuario' => $idUsuario, 'rol' => $rol]);
-        // El modelo UsuarioCustodia no incluye «responsable» en su lista de roles, aunque la tabla sí:
-        // se validan el resto de campos y se guarda sin volver a validar el rol.
-        if (!$miembro->validate(['idCustodia', 'idUsuario'])) {
-            return [null, implode(' ', $miembro->getFirstErrors())];
-        }
-        $miembro->save(false);
-
-        if ($rol === 'progenitor' && $acuerdo->estado === AcuerdoCustodia::ESTADO_PENDIENTE) {
-            $progenitores = UsuarioCustodia::find()->where(['idCustodia' => $idCustodia, 'rol' => 'progenitor'])->count();
-            if ((int) $progenitores >= 2) {
-                $acuerdo->updateAttributes(['estado' => AcuerdoCustodia::ESTADO_ACTIVO]);
-            }
-        }
-
-        return [$idCustodia, null];
-    }
-
-    // ---------------------------------------------------------------------
     // Menores y responsables
     // ---------------------------------------------------------------------
 
@@ -566,18 +467,5 @@ final class Organizador
     private static function fecha(?string $valor, DateTimeImmutable $ahora): DateTimeImmutable
     {
         return new DateTimeImmutable((string) $valor, $ahora->getTimezone());
-    }
-
-    private static function generarCodigo(): string
-    {
-        $alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        do {
-            $codigo = 'CUST-';
-            for ($i = 0; $i < 6; $i++) {
-                $codigo .= $alfabeto[random_int(0, strlen($alfabeto) - 1)];
-            }
-        } while (AcuerdoCustodia::find()->where(['codInvitacion' => $codigo])->exists());
-
-        return $codigo;
     }
 }

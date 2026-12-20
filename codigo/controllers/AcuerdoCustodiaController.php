@@ -11,7 +11,7 @@ use app\models\AcuerdoCustodia;
 use app\models\CrearAcuerdoForm;
 use app\models\UnirseAcuerdoForm;
 use yii\filters\AccessControl;
-use yii\filters\VerbFilter;
+use app\models\Organizador;
 
 
 class AcuerdoCustodiaController extends Controller
@@ -26,13 +26,6 @@ class AcuerdoCustodiaController extends Controller
                         'allow' => true,
                         'roles' => ['@'],
                     ],
-                ],
-            ],
-            'verbs' => [
-                'class' => VerbFilter::class,
-                'actions' => [
-                    'crear' => ['POST'],
-                    'unirse' => ['POST'],
                 ],
             ],
         ];
@@ -78,6 +71,8 @@ class AcuerdoCustodiaController extends Controller
         return $this->render('/site/grupo', [
             'crear' => $crear,
             'unirse' => $unirse,
+            'acuerdos' => Organizador::acuerdosDelUsuario((int) Yii::$app->user->id),
+            'activo' => (int) Yii::$app->session->get('idCustodia'),
         ]);
     }
 

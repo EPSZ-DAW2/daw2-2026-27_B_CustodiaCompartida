@@ -2,7 +2,10 @@
 /** @var yii\web\View $this */
 /** @var app\models\CrearAcuerdoForm $crear */
 /** @var app\models\UnirseAcuerdoForm $unirse */
+/** @var array $acuerdos */
+/** @var int $activo */
 use yii\bootstrap5\ActiveForm;
+use yii\helpers\Html;
 
 $this->title = 'Acuerdo de Custodia';
 ?>
@@ -11,6 +14,35 @@ $this->title = 'Acuerdo de Custodia';
     <h1 class="h3 fw-bold mb-1">Bienvenid@ a tu espacio familiar</h1>
     <p class="text-muted">Crea un nuevo acuerdo de custodia compartida o únete a uno existente mediante su código de invitación</p>
 </div>
+
+<?php if ($acuerdos !== []): ?>
+    <!-- Acuerdos a los que ya pertenece el usuario -->
+    <section class="card card-soft p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">Tus acuerdos</h2>
+        <ul class="list-group list-group-flush">
+            <?php foreach ($acuerdos as $acuerdo): ?>
+                <li class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="fw-semibold"><?= Html::encode($acuerdo['name']) ?></span>
+                        <div class="small text-muted">
+                            Código <code><?= Html::encode($acuerdo['code'] ?? '—') ?></code>
+                            · <?= Html::encode(ucfirst((string) $acuerdo['rol'])) ?>
+                            · <?= Html::encode(ucfirst((string) $acuerdo['estado'])) ?>
+                        </div>
+                    </div>
+                    <?php if ($acuerdo['id'] === $activo): ?>
+                        <span class="badge bg-primary-subtle text-primary-emphasis">Seleccionado</span>
+                    <?php else: ?>
+                        <?= Html::beginForm(['site/cambiar-acuerdo']) ?>
+                        <?= Html::hiddenInput('idCustodia', (string) $acuerdo['id']) ?>
+                        <?= Html::submitButton('Seleccionar', ['class' => 'btn btn-sm btn-outline-primary']) ?>
+                        <?= Html::endForm() ?>
+                    <?php endif; ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+<?php endif; ?>
 
 <div class="row g-4 justify-content-center">
     <!-- Crear un acuerdo de custodia -->

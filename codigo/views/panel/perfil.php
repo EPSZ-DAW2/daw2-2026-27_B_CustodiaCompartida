@@ -38,7 +38,7 @@ $fields = [
             <?php endforeach; ?>
             <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
                 <?= Html::submitButton('Guardar perfil', ['class' => 'btn btn-primary']) ?>
-                <?= Html::a('Ver acuerdos', ['panel/grupo']) ?>
+                <?= Html::a('Ver acuerdos', ['site/grupo']) ?>
             </div>
             <?= Html::endForm() ?>
         </section>

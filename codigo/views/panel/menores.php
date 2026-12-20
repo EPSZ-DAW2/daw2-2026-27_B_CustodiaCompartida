@@ -31,7 +31,7 @@ $emptyChild = [
         </p>
         <h1 class="h2 fw-bold mb-1">Menores y responsables</h1>
     </div>
-    <?= Html::a('Ver acuerdos', ['panel/grupo'], ['class' => 'btn btn-outline-primary']) ?>
+    <?= Html::a('Ver acuerdos', ['site/grupo'], ['class' => 'btn btn-outline-primary']) ?>
 </header>
 
 <?php if (!$canManage): ?>

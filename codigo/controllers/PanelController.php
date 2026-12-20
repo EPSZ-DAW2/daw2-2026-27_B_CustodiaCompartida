@@ -11,7 +11,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Yii;
 use yii\filters\AccessControl;
-use yii\filters\VerbFilter;
 use yii\helpers\Html;
 use yii\web\Controller;
 use yii\web\Response;
@@ -39,10 +38,6 @@ class PanelController extends Controller
                     ['allow' => true, 'roles' => ['@']],
                 ],
             ],
-            'verbs' => [
-                'class' => VerbFilter::class,
-                'actions' => ['seleccionar' => ['post']],
-            ],
         ];
     }
 
@@ -64,7 +59,7 @@ class PanelController extends Controller
             // Estas páginas necesitan un acuerdo: sin él se envía a crear uno o a unirse a uno.
             if ($this->idCustodia === null && in_array($action->id, ['index', 'entregas', 'listas', 'menores'], true)) {
                 Yii::$app->session->setFlash('warning', 'Primero debes crear un acuerdo de custodia o unirte a uno.');
-                $this->redirect(['panel/grupo']);
+                $this->redirect(['site/grupo']);
 
                 return false;
             }
@@ -130,69 +125,6 @@ class PanelController extends Controller
         $agreement['lists'] = ListaElemento::obtenerPorCustodia($this->idCustodia);
 
         return $this->render('listas', ['agreement' => $agreement]);
-    }
-
-    // ---------------------------------------------------------------------
-    // Acuerdos: crear, unirse con código y seleccionar
-    // ---------------------------------------------------------------------
-
-    public function actionGrupo(): string|Response
-    {
-        $idUsuario = (int) Yii::$app->user->id;
-
-        if ($this->request->isPost) {
-            $post = $this->request->post();
-
-            if (($post['operacion'] ?? '') === 'crear') {
-                [$id, $error] = Organizador::crearAcuerdo(
-                    $idUsuario,
-                    (string) ($post['porcentaje'] ?? ''),
-                    ($post['cuenta'] ?? '') === '1',
-                    (string) ($post['iban'] ?? ''),
-                );
-                $exito = 'Acuerdo creado y seleccionado. Comparte su código de invitación con el otro progenitor.';
-            } else {
-                [$id, $error] = Organizador::unirse(
-                    $idUsuario,
-                    (string) ($post['codigo'] ?? ''),
-                    (string) ($post['rol'] ?? 'progenitor'),
-                );
-                $exito = 'Acuerdo seleccionado.';
-            }
-
-            if ($error !== null) {
-                Yii::$app->session->setFlash('danger', Html::encode($error));
-
-                return $this->redirect(['panel/grupo']);
-            }
-
-            Yii::$app->session->set('idCustodia', $id);
-            Yii::$app->session->setFlash('success', $exito);
-
-            return $this->redirect(['panel/index']);
-        }
-
-        return $this->render('grupo', [
-            'agreements' => Organizador::acuerdosDelUsuario($idUsuario),
-            'active' => $this->idCustodia,
-        ]);
-    }
-
-    /** Selecciona uno de los acuerdos del usuario (el id debe pertenecer a un acuerdo suyo). */
-    public function actionSeleccionar(): Response
-    {
-        $id = (int) $this->request->post('idCustodia', 0);
-
-        if ($id > 0 && Organizador::rolEnAcuerdo((int) Yii::$app->user->id, $id) !== null) {
-            Yii::$app->session->set('idCustodia', $id);
-            Yii::$app->session->setFlash('success', 'Acuerdo seleccionado.');
-
-            return $this->redirect(['panel/index']);
-        }
-
-        Yii::$app->session->setFlash('danger', 'No perteneces a ese acuerdo.');
-
-        return $this->redirect(['panel/grupo']);
     }
 
     // ---------------------------------------------------------------------
