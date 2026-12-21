@@ -22,4 +22,4 @@ INSERT INTO `Consejo` (texto) VALUES
 ('Lo segundo peor que puedes hacer es tener hijos, lo primero es casarte.'),
 ('Si le llama Juan mecánico no es para arreglar el coche.'),
 ('Si le llama Natalia uñas no es para hacerse las uñas.'),
-('Dionisio apruébanos porfa hemos atendido mucho en clase.');
+('Tomás apruébanos porfa hemos atendido mucho en clase.');
