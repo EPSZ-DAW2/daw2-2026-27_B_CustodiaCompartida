@@ -19,8 +19,7 @@ use Yii;
 class UsuarioCustodia extends \yii\db\ActiveRecord
 {
     const ROL_PROGENITOR = 'progenitor';
-    const ROL_TUTOR = 'tutor';
-    const ROL_INVITADO = 'invitado';
+    const ROL_RESPONSABLE = 'responsable';
 
     /**
      * {@inheritdoc}
@@ -37,15 +36,13 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
     {
         return [
             [['permisos', 'porcentajeGastos'], 'default', 'value' => null],
-            [['rol'], 'default', 'value' => self::ROL_INVITADO],
-            [['idCustodia', 'idUsuario'], 'required'],
+            [['idCustodia', 'idUsuario', 'rol'], 'required'],
             [['idCustodia', 'idUsuario'], 'integer'],
             [['porcentajeGastos'], 'number', 'min' => 0, 'max' => 100],
             [['rol'], 'string', 'max' => 25],
             [['rol'], 'in', 'range' => [
                 self::ROL_PROGENITOR,
-                self::ROL_TUTOR,
-                self::ROL_INVITADO,
+                self::ROL_RESPONSABLE,
             ]],
             [['permisos'], 'string', 'max' => 100],
             [['idCustodia', 'idUsuario'], 'unique', 'targetAttribute' => ['idCustodia', 'idUsuario']],
@@ -105,5 +102,12 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
             ->where(['uc.idCustodia'=>$idCustodia])
             ->asArray()
             ->all();
+    }
+
+    public static function esMiembro(int $idCustodia, int $idUsuario): bool
+    {
+        return self::find()
+            ->where(['idCustodia' => $idCustodia, 'idUsuario' => $idUsuario])
+            ->exists();
     }
 }

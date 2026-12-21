@@ -50,7 +50,7 @@ class MensajeController extends controller{
             if($idCustodia){
                 //guardamos y devolvemos los datos
                 Yii::$app->session->set('idCustodia',(int)$idCustodia);
-                return UsuarioCustodia::obtenerHilos((int) $idCustodia,(int)$idMenor,$tema,$menor,$estado);
+                return HiloComunicacion::obtenerHilos((int) $idCustodia,(int)$idMenor,$tema,$menor,$estado);
             }
         }
 
@@ -147,8 +147,6 @@ class MensajeController extends controller{
 
             //metemos los datos pasado desde el formulario
             if(!$mensaje->load(Yii::$app->request->post()) || !$mensaje->save()){
-                var_dump($mensaje->errors);
-                die();
                 Yii::$app->session->setFlash('error', 'No se pudo enviar el mensaje.');
             }
         }

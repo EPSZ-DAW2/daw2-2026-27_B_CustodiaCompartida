@@ -270,7 +270,6 @@ CREATE TABLE IF NOT EXISTS `Hilo_Comunicacion` (
   `idHilo` INT(12) UNSIGNED NOT NULL AUTO_INCREMENT,
   `idCustodia` INT(12) UNSIGNED NOT NULL,
   `idUsuario` INT(12) UNSIGNED NOT NULL,
-  `idMenor` INT(12) UNSIGNED NOT NULL,
   `tipo` VARCHAR(25) NULL DEFAULT NULL,
   `menor` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 está el menor en el hilo 0 no',
   `estado` VARCHAR(25) NULL DEFAULT 'activo',
@@ -281,9 +280,6 @@ CREATE TABLE IF NOT EXISTS `Hilo_Comunicacion` (
     ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_usuario_Hilo`
     FOREIGN KEY(`idUsuario`) REFERENCES `Usuario`(`idUsuario`)
-    ON DELETE CASCADE ON UPDATE CASCADE,
-  CONSTRAINT `fk_menor_Hilo`
-    FOREIGN KEY (`idMenor`) REFERENCES `Menor`(`idMenor`)
     ON DELETE CASCADE ON UPDATE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8;
@@ -311,25 +307,6 @@ CREATE TABLE IF NOT EXISTS `Mensaje` (
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8;
 
-DROP TRIGGER IF EXISTS `before_insert_mensaje_indice`;
-
-DELIMITER $$
-
-CREATE TRIGGER `before_insert_mensaje_indice`
-BEFORE INSERT ON `Mensaje`
-FOR EACH ROW
-BEGIN
-    DECLARE ultimo_indice INT UNSIGNED;
-
-    SELECT IFNULL(MAX(`indice`), 0)
-    INTO ultimo_indice
-    FROM `Mensaje`
-    WHERE `idHilo` = NEW.`idHilo`;
-
-    SET NEW.`indice` = ultimo_indice + 1;
-END$$
-
-DELIMITER ;
 -- -----------------------------------------------------
 -- Table `Historial`
 -- -----------------------------------------------------
@@ -539,3 +516,40 @@ INSERT INTO `Gasto_Movimiento`
   (2, 1,  35.20, 'Comedor escolar de diciembre',     '2026-12-04', 'alimentacion',   'Gasto_Cuenta_Conjunta', 'Aprobado',           NULL, 3, '2026-12-05 08:00:00', NULL),
   (3, 1,  25.00, 'Material escolar',                 '2026-12-15', 'educacion',      'Gasto_Cuenta_Conjunta', 'Pendiente_Revision', NULL, NULL, NULL, NULL);
 
+
+-- ===== 2026-12-21a_INS - menor en Hilo_Comunicacion e indice automatico en Mensaje.sql =====
+SET NAMES utf8mb4;
+USE `daw2_2627_B_custodiaCompartida`;
+
+-- Mensajería: cada hilo pertenece a un menor del acuerdo.
+-- Requiere que no haya hilos creados antes (la mensajería era estática).
+ALTER TABLE `Hilo_Comunicacion`
+  ADD COLUMN `idMenor` INT(12) UNSIGNED NOT NULL AFTER `idUsuario`,
+  ADD CONSTRAINT `fk_menor_Hilo`
+    FOREIGN KEY (`idMenor`) REFERENCES `Menor`(`idMenor`)
+    ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- El número de mensaje dentro del hilo lo calcula el trigger.
+-- Necesita un valor por defecto: MariaDB comprueba los NOT NULL antes de ejecutar el trigger.
+ALTER TABLE `Mensaje`
+  MODIFY `indice` INT(12) UNSIGNED NOT NULL DEFAULT 0;
+
+DROP TRIGGER IF EXISTS `before_insert_mensaje_indice`;
+
+DELIMITER $$
+
+CREATE TRIGGER `before_insert_mensaje_indice`
+BEFORE INSERT ON `Mensaje`
+FOR EACH ROW
+BEGIN
+    DECLARE ultimo_indice INT UNSIGNED;
+
+    SELECT IFNULL(MAX(`indice`), 0)
+    INTO ultimo_indice
+    FROM `Mensaje`
+    WHERE `idHilo` = NEW.`idHilo`;
+
+    SET NEW.`indice` = ultimo_indice + 1;
+END$$
+
+DELIMITER ;

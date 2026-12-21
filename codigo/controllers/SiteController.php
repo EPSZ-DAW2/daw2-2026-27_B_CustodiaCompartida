@@ -236,7 +236,7 @@ class SiteController extends Controller
             Yii::$app->session->set('idHijo',(int)0);
         }
         
-        return $this->redirect(Yii::$app->request->referrer ?: ['menor/obtener-menores']);
+        return $this->redirect(Yii::$app->request->referrer ?: ['mensaje/mensajes']);
     }
 
     public function actionGrupo(): Response
