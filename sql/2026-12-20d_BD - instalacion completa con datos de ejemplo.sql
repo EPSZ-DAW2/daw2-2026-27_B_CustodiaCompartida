@@ -270,6 +270,7 @@ CREATE TABLE IF NOT EXISTS `Hilo_Comunicacion` (
   `idHilo` INT(12) UNSIGNED NOT NULL AUTO_INCREMENT,
   `idCustodia` INT(12) UNSIGNED NOT NULL,
   `idUsuario` INT(12) UNSIGNED NOT NULL,
+  `idMenor` INT(12) UNSIGNED NOT NULL,
   `tipo` VARCHAR(25) NULL DEFAULT NULL,
   `menor` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '1 está el menor en el hilo 0 no',
   `estado` VARCHAR(25) NULL DEFAULT 'activo',
@@ -280,6 +281,9 @@ CREATE TABLE IF NOT EXISTS `Hilo_Comunicacion` (
     ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_usuario_Hilo`
     FOREIGN KEY(`idUsuario`) REFERENCES `Usuario`(`idUsuario`)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_menor_Hilo`
+    FOREIGN KEY (`idMenor`) REFERENCES `Menor`(`idMenor`)
     ON DELETE CASCADE ON UPDATE CASCADE)
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8;
@@ -307,6 +311,25 @@ CREATE TABLE IF NOT EXISTS `Mensaje` (
 ENGINE = InnoDB
 DEFAULT CHARACTER SET = utf8;
 
+DROP TRIGGER IF EXISTS `before_insert_mensaje_indice`;
+
+DELIMITER $$
+
+CREATE TRIGGER `before_insert_mensaje_indice`
+BEFORE INSERT ON `Mensaje`
+FOR EACH ROW
+BEGIN
+    DECLARE ultimo_indice INT UNSIGNED;
+
+    SELECT IFNULL(MAX(`indice`), 0)
+    INTO ultimo_indice
+    FROM `Mensaje`
+    WHERE `idHilo` = NEW.`idHilo`;
+
+    SET NEW.`indice` = ultimo_indice + 1;
+END$$
+
+DELIMITER ;
 -- -----------------------------------------------------
 -- Table `Historial`
 -- -----------------------------------------------------
