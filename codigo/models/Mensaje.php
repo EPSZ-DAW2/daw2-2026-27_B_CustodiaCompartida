@@ -40,7 +40,7 @@ class Mensaje extends \yii\db\ActiveRecord
         return [
             [['fVisto', 'contenido'], 'default', 'value' => null],
             [['estado'], 'default', 'value' => self::ESTADO_ENVIADO],
-            [['idHilo', 'emisor', 'indice'], 'required'],
+            [['idHilo', 'emisor'], 'required'],
             [['idHilo', 'emisor', 'indice'], 'integer'],
             [['fVisto', 'fecha'], 'datetime', 'format' => 'php:Y-m-d H:i:s'],
             [['contenido'], 'string'],
@@ -90,5 +90,24 @@ class Mensaje extends \yii\db\ActiveRecord
     public function getIdHilo0()
     {
         return $this->hasOne(HiloComunicacion::class, ['idHilo' => 'idHilo']);
+    }
+
+    public static function obtenerMensajes(int $idHilo, int $idUsuario){
+        $mensajes=self::find()
+            ->where(['idHilo'=>$idHilo])
+            ->all();
+
+            self::updateAll(
+        ['estado' => self::ESTADO_VISTO,
+        'fVisto' => date('Y-m-d H:i:s'),],
+        [
+            'and',
+            ['idHilo' => $idHilo],
+            ['<>', 'emisor', $idUsuario],
+            ['fVisto' => null],
+        ]
+    );
+
+    return $mensajes;
     }
 }

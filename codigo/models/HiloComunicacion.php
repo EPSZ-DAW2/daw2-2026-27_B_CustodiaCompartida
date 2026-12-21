@@ -24,11 +24,11 @@ class HiloComunicacion extends \yii\db\ActiveRecord
     const ESTADO_INACTIVO = 'inactivo';
 
     const TIPO_GENERAL = 'general';
-    const TIPO_URGENTE = 'urgente';
     const TIPO_GASTOS = 'gastos';
     const TIPO_CALENDARIO = 'calendario';
-    const TIPO_MEDICO = 'medico';
-    const TIPO_ESCOLAR = 'escolar';
+    const TIPO_MEDICO = 'salud';
+    const TIPO_ESCOLAR = 'educacion';
+    const TIPO_ACTIVIDADES = 'actividades';
 
     /**
      * {@inheritdoc}
@@ -47,8 +47,8 @@ class HiloComunicacion extends \yii\db\ActiveRecord
             [['tipo'], 'default', 'value' => null],
             [['menor'], 'default', 'value' => 0],
             [['estado'], 'default', 'value' => self::ESTADO_ACTIVO],
-            [['idCustodia', 'idUsuario'], 'required'],
-            [['idCustodia', 'idUsuario'], 'integer'],
+            [['idCustodia', 'idUsuario','idMenor'], 'required'],
+            [['idCustodia', 'idUsuario','idMenor'], 'integer'],
             [['menor'], 'boolean'],
             [['tipo', 'estado'], 'string', 'max' => 25],
             [['estado'], 'in', 'range' => [
@@ -57,14 +57,15 @@ class HiloComunicacion extends \yii\db\ActiveRecord
             ]],
             [['tipo'], 'in', 'range' => [
                 self::TIPO_GENERAL,
-                self::TIPO_URGENTE,
                 self::TIPO_GASTOS,
                 self::TIPO_CALENDARIO,
                 self::TIPO_MEDICO,
                 self::TIPO_ESCOLAR,
+                self::TIPO_ACTIVIDADES,
             ]],
             [['idCustodia'], 'exist', 'skipOnError' => true, 'targetClass' => AcuerdoCustodia::class, 'targetAttribute' => ['idCustodia' => 'idCustodia']],
             [['idUsuario'], 'exist', 'skipOnError' => true, 'targetClass' => Usuario::class, 'targetAttribute' => ['idUsuario' => 'idUsuario']],
+            [['idMenor'], 'exist', 'skipOnError' => true, 'targetClass' => Menor::class, 'targetAttribute' => ['idMenor' => 'idMenor']],
         ];
     }
 
@@ -111,5 +112,60 @@ class HiloComunicacion extends \yii\db\ActiveRecord
     public function getMensajes()
     {
         return $this->hasMany(Mensaje::class, ['idHilo' => 'idHilo']);
+    }
+
+    public static function obtenerHilos(
+        int $idCustodia, 
+        int $idMenor,
+        string $tema='', 
+        ?int $menor=null, 
+        ?string $estado=null){
+        //comprobamos la custodia
+        if(!$idCustodia){
+            return [];
+        }
+
+        //en funcion de los filtros vamos creadon la consulta
+        if($idMenor==0){
+            //si están seleccionados todos los menores
+            // no filtramos por menor 
+            $query=self::find()
+            ->select(['idHilo','tipo','estado','menor','idUsuario'])
+            ->where(['idCustodia'=>$idCustodia]);
+        }else{
+            $query=self::find()
+            ->select(['idHilo','tipo','estado','menor','idUsuario'])
+            ->where(['idCustodia'=>$idCustodia,
+                     'idMenor'=>$idMenor]);
+        }
+
+        if($tema!==''){
+            $query->andWhere(['like','tipo',$tema]);
+        }
+
+        if($menor!==null){
+            $query->andWhere(['menor'=>$menor]);
+        }
+
+        if($estado!==null && $estado!==''){
+            $query->andWhere(['estado'=>$estado]);
+        }
+
+        return $query
+            ->indexBy('idHilo')
+            ->all();
+    }
+
+    public static function perteneceUsuarioHilo($idHilo, $idCustodia){
+        $resultado=self::find()
+            ->select(['idCustodia'])
+            ->where(['idHilo'=>$idHilo])
+            ->scalar();
+
+        if((int)$resultado===$idCustodia){
+            return true;
+        }
+
+        return false;
     }
 }
