@@ -104,7 +104,15 @@ class PanelController extends Controller
 
     public function actionListas(): string|Response
     {
+        $puedeEditar = Organizador::rolEnAcuerdo((int) Yii::$app->user->id, $this->idCustodia) === 'progenitor';
+
         if ($this->request->isPost) {
+            if(!$puedeEditar) {
+                Yii::$app->session->setFlash('error', 'Solo los progenitores del acuerdo pueden modificar las listas.');
+
+                return $this->redirect(['panel/listas']);
+            }
+
             $post = $this->request->post();
             $correcto = Organizador::operarLista(
                 $this->idCustodia,
@@ -124,7 +132,7 @@ class PanelController extends Controller
         $agreement = Organizador::acuerdo($this->idCustodia);
         $agreement['lists'] = ListaElemento::obtenerPorCustodia($this->idCustodia);
 
-        return $this->render('listas', ['agreement' => $agreement]);
+        return $this->render('listas', ['agreement' => $agreement, 'puedeEditar' => $puedeEditar]);
     }
 
     // ---------------------------------------------------------------------

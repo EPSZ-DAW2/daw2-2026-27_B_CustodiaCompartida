@@ -9,6 +9,7 @@
 /** @var int $mes */
 /** @var int $anio */
 /** @var array $filtros */
+/** @var bool $puedeEditar */
 
 use app\models\EventoCalendario;
 use yii\bootstrap5\Html;
@@ -122,9 +123,14 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
         <button type="button" class="btn btn-outline-danger btn-sm px-3" title="Exportar vista filtrada a PDF" onclick="window.print()">
             <i class="bi bi-file-earmark-pdf me-1"></i> Exportar calendario a PDF
         </button>
-        <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalProponerCambio">
-            <i class="bi bi-plus-circle me-1"></i> Proponer cambio / evento
-        </button>
+
+        <?php if ($puedeEditar): ?>
+            <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalProponerCambio">
+                <i class="bi bi-plus-circle me-1"></i> Proponer cambio / evento
+            </button>
+        <?php else: ?>
+            <span class="badge text-bg-light border align-self-center">Solo lectura: eres responsable del acuerdo</span>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -170,7 +176,7 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
         </div>
 
         <div class="col-8 col-md-2">
-            <label class="form-label fw-semibold text-muted mb-1">Progenitor / Responsable</label>
+            <label class="form-label fw-semibold text-muted mb-1">Progenitor</label>
             <select name="idUsuario" class="form-select form-select-sm">
                 <option value="">Todos</option>
                 <?php foreach ($usuarios as $u): ?>
@@ -211,7 +217,7 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                         <button class="nav-link <?= (($vista ?? 'mensual') === 'mensual') ? 'active' : '' ?> py-1 px-2" id="tab-mensual" data-bs-toggle="pill" data-bs-target="#vista-mensual" type="button" role="tab">Mensual</button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link <?= (($vista ?? 'mensual') === 'semanal') ? 'active' : '' ?> py-1 px-2 id="tab-semanal" data-bs-toggle="pill" data-bs-target="#vista-semanal" type="button" role="tab">Semanal</button>
+                        <button class="nav-link <?= (($vista ?? 'mensual') === 'semanal') ? 'active' : '' ?> py-1 px-2" id="tab-semanal" data-bs-toggle="pill" data-bs-target="#vista-semanal" type="button" role="tab">Semanal</button>
                     </li>
                     <li class="nav-item" role="presentation">
                         <button class="nav-link <?= (($vista ?? 'mensual') === 'diaria') ? 'active' : '' ?> py-1 px-2" id="tab-diaria" data-bs-toggle="pill" data-bs-target="#vista-diaria" type="button" role="tab">Diaria</button>
@@ -503,7 +509,7 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
                                                 </button>
                                             <?= Html::endForm() ?>
                                         </div>
-                                    <?php else: ?>
+                                    <?php elseif ($puedeEditar): ?>
                                         <div class="d-flex gap-1 flex-shrink-0">
                                             <?= Html::beginForm(['calendario/responder', 'id' => $p->idEvento, 'accion' => 'aprobar'], 'post', ['class' => 'd-inline']) ?>
                                             <button type="submit" class="btn btn-sm btn-success" title="Aceptar propuesta">
@@ -562,103 +568,105 @@ $diasMesAnt = (int) date('t', strtotime(sprintf('%04d-%02d-01', $anioAnt, $mesAn
     </div>
 </div>
 
-<!-- Formulario para proponer un cambio o un nuevo evento -->
-<div class="modal fade" id="modalProponerCambio" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Proponer Cambio o Nuevo Evento</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+<?php if ($puedeEditar): ?>
+    <!-- Formulario para proponer un cambio o un nuevo evento -->
+    <div class="modal fade" id="modalProponerCambio" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Proponer Cambio o Nuevo Evento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <?= Html::beginForm(['calendario/crear'], 'post') ?>
+                    <div class="modal-body">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Tipo de evento *</label>
+                                <select name="tipo" class="form-select" required>
+                                    <option value="<?= EventoCalendario::TIPO_TURNO ?>">Turno de custodia</option>
+                                    <option value="<?= EventoCalendario::TIPO_INTERCAMBIO ?>">Intercambio / Entrega</option>
+                                    <option value="<?= EventoCalendario::TIPO_VACACIONES ?>">Vacaciones</option>
+                                    <option value="<?= EventoCalendario::TIPO_CITA ?>">Cita médica / escolar</option>
+                                    <option value="<?= EventoCalendario::TIPO_ACTIVIDAD ?>">Actividad extraescolar</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Menor asociado *</label>
+                                <select name="idMenor" class="form-select" required>
+                                    <?php foreach ($menores as $m): ?>
+                                        <option value="<?= $m->idMenor ?>">
+                                            <?= Html::encode($m->nombre . ' ' . ($m->apellidos ?? '')) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Fecha y hora de inicio *</label>
+                                <input type="datetime-local" name="fInicio" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Fecha y hora de fin</label>
+                                <input type="datetime-local" name="fFin" class="form-control">
+                            </div>
+                        </div>
+
+                        <!-- campos según tipo de evento -->
+                        <div id="extra-turno" class="row g-3 mb-3 extra-campos">
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold">Encargado / Receptor</label>
+                                <input type="text" name="encargado" class="form-control" placeholder="Ej: Manuel Nieto Prieto">
+                            </div>
+                        </div>
+
+                        <div id="extra-intercambio" class="row g-3 mb-3 extra-campos d-none">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Receptor</label>
+                                <input type="text" name="receptor" class="form-control" placeholder="Ej: Lucía Ramos Carrión">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Lista de cosas para la entrega</label>
+                                <input type="text" name="lista" class="form-control" placeholder="Ej: Mochila, ropa de abrigo">
+                            </div>
+                        </div>
+
+                        <div id="extra-vacaciones" class="row g-3 mb-3 extra-campos d-none">
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold">Lugar</label>
+                                <input type="text" name="lugar_vacaciones" class="form-control" placeholder="Ej: Zamora">
+                            </div>
+                        </div>
+
+                        <div id="extra-cita" class="row g-3 mb-3 extra-campos d-none">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Lugar</label>
+                                <input type="text" name="lugar_cita" class="form-control" placeholder="Ej: Centro de salud">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Descripción</label>
+                                <input type="text" name="descripcion_cita" class="form-control" placeholder="Ej: Revisión con el pediatra">
+                            </div>
+                        </div>
+
+                        <div id="extra-actividad" class="row g-3 mb-3 extra-campos d-none">
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold">Tipo de actividad</label>
+                                <input type="text" name="tipo_actividad" class="form-control" placeholder="Ej: Deporte, inglés, música...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Enviar propuesta</button>
+                    </div>
+                <?= Html::endForm() ?>
             </div>
-            <?= Html::beginForm(['calendario/crear'], 'post') ?>
-                <div class="modal-body">
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Tipo de evento *</label>
-                            <select name="tipo" class="form-select" required>
-                                <option value="<?= EventoCalendario::TIPO_TURNO ?>">Turno de custodia</option>
-                                <option value="<?= EventoCalendario::TIPO_INTERCAMBIO ?>">Intercambio / Entrega</option>
-                                <option value="<?= EventoCalendario::TIPO_VACACIONES ?>">Vacaciones</option>
-                                <option value="<?= EventoCalendario::TIPO_CITA ?>">Cita médica / escolar</option>
-                                <option value="<?= EventoCalendario::TIPO_ACTIVIDAD ?>">Actividad extraescolar</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Menor asociado *</label>
-                            <select name="idMenor" class="form-select" required>
-                                <?php foreach ($menores as $m): ?>
-                                    <option value="<?= $m->idMenor ?>">
-                                        <?= Html::encode($m->nombre . ' ' . ($m->apellidos ?? '')) ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Fecha y hora de inicio *</label>
-                            <input type="datetime-local" name="fInicio" class="form-control" required>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Fecha y hora de fin</label>
-                            <input type="datetime-local" name="fFin" class="form-control">
-                        </div>
-                    </div>
-
-                    <!-- campos según tipo de evento -->
-                    <div id="extra-turno" class="row g-3 mb-3 extra-campos">
-                        <div class="col-md-12">
-                            <label class="form-label small fw-semibold">Encargado / Receptor</label>
-                            <input type="text" name="encargado" class="form-control" placeholder="Ej: Manuel Nieto Prieto">
-                        </div>
-                    </div>
-
-                    <div id="extra-intercambio" class="row g-3 mb-3 extra-campos d-none">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Receptor</label>
-                            <input type="text" name="receptor" class="form-control" placeholder="Ej: Lucía Ramos Carrión">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Lista de cosas para la entrega</label>
-                            <input type="text" name="lista" class="form-control" placeholder="Ej: Mochila, ropa de abrigo">
-                        </div>
-                    </div>
-
-                    <div id="extra-vacaciones" class="row g-3 mb-3 extra-campos d-none">
-                        <div class="col-md-12">
-                            <label class="form-label small fw-semibold">Lugar</label>
-                            <input type="text" name="lugar_vacaciones" class="form-control" placeholder="Ej: Zamora">
-                        </div>
-                    </div>
-
-                    <div id="extra-cita" class="row g-3 mb-3 extra-campos d-none">
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Lugar</label>
-                            <input type="text" name="lugar_cita" class="form-control" placeholder="Ej: Centro de salud">
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label small fw-semibold">Descripción</label>
-                            <input type="text" name="descripcion_cita" class="form-control" placeholder="Ej: Revisión con el pediatra">
-                        </div>
-                    </div>
-
-                    <div id="extra-actividad" class="row g-3 mb-3 extra-campos d-none">
-                        <div class="col-md-12">
-                            <label class="form-label small fw-semibold">Tipo de actividad</label>
-                            <input type="text" name="tipo_actividad" class="form-control" placeholder="Ej: Deporte, inglés, música...">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Enviar propuesta</button>
-                </div>
-            <?= Html::endForm() ?>
         </div>
     </div>
-</div>
+<?php endif; ?>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {

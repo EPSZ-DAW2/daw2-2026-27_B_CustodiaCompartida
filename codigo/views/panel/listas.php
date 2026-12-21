@@ -5,6 +5,7 @@ use yii\helpers\Html;
 
 /** @var yii\web\View $this */
 /** @var array $agreement */
+/** @var bool $puedeEditar */
 
 $this->title = 'Listas';
 $listNames = ListaElemento::LISTAS;
@@ -15,7 +16,13 @@ $listNames = ListaElemento::LISTAS;
         <p class="small text-body-secondary mb-2"><?= Html::encode($agreement['name']) ?></p>
         <h1 class="h2 fw-bold mb-1">Listas</h1>
     </div>
-    <?= Html::a('Ver entregas', ['panel/entregas'], ['class' => 'btn btn-outline-primary']) ?>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <?php if (!$puedeEditar): ?>
+            <span class="badge text-bg-light border">Solo lectura: eres responsable del acuerdo</span>
+        <?php endif; ?>
+
+        <?= Html::a('Ver entregas', ['panel/entregas'], ['class' => 'btn btn-outline-primary']) ?>
+    </div>
 </header>
 
 <div class="row g-4">
@@ -47,31 +54,35 @@ $listNames = ListaElemento::LISTAS;
                                         <?= Html::encode($entry['name']) ?>
                                     <?php endif; ?>
                                 </span>
-                                <?= Html::beginForm(['panel/listas']) ?>
-                                <?= Html::hiddenInput('operacion', $entry['done'] ? 'pendiente' : 'hecho') ?>
-                                <?= Html::hiddenInput('lista', $list) ?>
-                                <?= Html::hiddenInput('id', (string) $id) ?>
-                                <?= Html::submitButton($entry['done'] ? 'Reabrir' : 'Completar', [
-                                    'class' => 'btn btn-sm btn-outline-secondary',
-                                    'aria-label' => ($entry['done'] ? 'Reabrir ' : 'Completar ') . $entry['name'],
-                                ]) ?>
-                                <?= Html::endForm() ?>
+                                <?php if ($puedeEditar): ?>
+                                    <?= Html::beginForm(['panel/listas']) ?>
+                                    <?= Html::hiddenInput('operacion', $entry['done'] ? 'pendiente' : 'hecho') ?>
+                                    <?= Html::hiddenInput('lista', $list) ?>
+                                    <?= Html::hiddenInput('id', (string) $id) ?>
+                                    <?= Html::submitButton($entry['done'] ? 'Reabrir' : 'Completar', [
+                                        'class' => 'btn btn-sm btn-outline-secondary',
+                                        'aria-label' => ($entry['done'] ? 'Reabrir ' : 'Completar ') . $entry['name'],
+                                    ]) ?>
+                                    <?= Html::endForm() ?>
+                                <?php endif; ?>
                             </li>
                         <?php endforeach; ?>
                     </ul>
                 <?php endif; ?>
 
-                <?= Html::beginForm(['panel/listas'], 'post', ['class' => 'mt-auto']) ?>
-                <?= Html::hiddenInput('operacion', 'anadir') ?>
-                <?= Html::hiddenInput('lista', $list) ?>
-                <?= Html::label('Nuevo elemento', 'elemento-' . $list, ['class' => 'form-label small fw-semibold']) ?>
-                <div class="input-group">
-                    <?= Html::textInput('nombre', '', [
-                        'id' => 'elemento-' . $list, 'class' => 'form-control', 'required' => true, 'maxlength' => 100,
-                    ]) ?>
-                    <?= Html::submitButton('Añadir', ['class' => 'btn btn-primary']) ?>
-                </div>
-                <?= Html::endForm() ?>
+                <?php if ($puedeEditar): ?>
+                    <?= Html::beginForm(['panel/listas'], 'post', ['class' => 'mt-auto']) ?>
+                    <?= Html::hiddenInput('operacion', 'anadir') ?>
+                    <?= Html::hiddenInput('lista', $list) ?>
+                    <?= Html::label('Nuevo elemento', 'elemento-' . $list, ['class' => 'form-label small fw-semibold']) ?>
+                    <div class="input-group">
+                        <?= Html::textInput('nombre', '', [
+                            'id' => 'elemento-' . $list, 'class' => 'form-control', 'required' => true, 'maxlength' => 100,
+                        ]) ?>
+                        <?= Html::submitButton('Añadir', ['class' => 'btn btn-primary']) ?>
+                    </div>
+                    <?= Html::endForm() ?>
+                <?php endif; ?>
             </div>
         </section>
     <?php endforeach; ?>
