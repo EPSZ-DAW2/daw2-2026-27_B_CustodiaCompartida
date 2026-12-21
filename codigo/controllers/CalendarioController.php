@@ -7,6 +7,7 @@ namespace app\controllers;
 use Yii;
 use app\models\EventoCalendario;
 use app\models\Menor;
+use app\models\Organizador;
 use app\models\Usuario;
 use app\models\Vacaciones;
 use app\models\Turno;
@@ -67,6 +68,11 @@ class CalendarioController extends Controller
         }
 
         return null;
+    }
+
+    private function esProgenitor(?int $idCustodia): bool
+    {
+        return $idCustodia !== null && Organizador::rolEnAcuerdo((int) Yii::$app->user->id, $idCustodia) === 'progenitor';
     }
 
     /**
@@ -144,6 +150,7 @@ class CalendarioController extends Controller
         $usuarios = Usuario::find()
             ->innerJoin('usuario_custodia', 'usuario_custodia.idUsuario = usuario.idUsuario')
             ->where(['usuario_custodia.idCustodia' => $idCustodia])
+            ->andWhere(['usuario_custodia.rol' => 'progenitor'])
             ->all();
 
         return $this->render('//site/calendario', [
@@ -153,6 +160,7 @@ class CalendarioController extends Controller
             'menores' => $menores,
             'usuarios' => $usuarios,
             'idCustodia' => $idCustodia,
+            'puedeEditar' => $this->esProgenitor($idCustodia),
             'mes' => $mes,
             'anio' => $anio,
             'vista' => $vista,
@@ -175,6 +183,11 @@ class CalendarioController extends Controller
         $idCustodia = $this->getActiveCustodiaId();
         if ($idCustodia === null) {
             return $this->redirect(['site/grupo']);
+        }
+
+        if (!$this->esProgenitor($idCustodia)) {
+            Yii::$app->session->setFlash('error', 'Solo los progenitores del acuerdo pueden proponer eventos.');
+            return $this->redirect(['index']);
         }
 
         $model = new EventoCalendario();
@@ -256,6 +269,11 @@ class CalendarioController extends Controller
             throw new NotFoundHttpException('El evento solicitado no existe.');
         }
 
+        if (!$this->esProgenitor($idCustodia)) {
+            Yii::$app->session->setFlash('error', 'Solo los progenitores del acuerdo pueden aprobar o rechazar eventos.');
+            return $this->redirect(['index']);
+        }
+
         // el mismo usuario que propuso el evento no debe poder aprobarlo o rechazarlo
         if ((int) $evento->idUsuario === (int) Yii::$app->user->id) {
             Yii::$app->session->setFlash('warning', 'No puedes aprobar ni rechazar tu propia propuesta. Debe hacerlo el otro progenitor.');
@@ -287,6 +305,11 @@ class CalendarioController extends Controller
 
         if (!$model) {
             throw new NotFoundHttpException('El evento solicitado no existe.');
+        }
+
+        if (!$this->esProgenitor($idCustodia)) {
+            Yii::$app->session->setFlash('error', 'Solo los progenitores del acuerdo pueden editar eventos.');
+            return $this->redirect(['index']);
         }
 
         if ((int) $model->idUsuario !== (int) Yii::$app->user->id) {
@@ -363,6 +386,11 @@ class CalendarioController extends Controller
 
         if (!$evento) {
             throw new NotFoundHttpException('El evento solicitado no existe.');
+        }
+
+        if (!$this->esProgenitor($idCustodia)) {
+            Yii::$app->session->setFlash('error', 'Solo los progenitores del acuerdo pueden eliminar eventos.');
+            return $this->redirect(['index']);
         }
 
         if ((int) $evento->idUsuario !== (int) Yii::$app->user->id) {

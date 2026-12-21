@@ -227,6 +227,18 @@ class SiteController extends Controller
         return $this->redirect(Yii::$app->request->referrer ?: ['panel/index']);
     }
 
+    public function actionCambiarHijoMensaje(){
+        $idHijo=Yii::$app->request->post('idHijo');
+
+        if($idHijo!==null){
+            Yii::$app->session->set('idHijo',(int)$idHijo);
+        }else{
+            Yii::$app->session->set('idHijo',(int)0);
+        }
+        
+        return $this->redirect(Yii::$app->request->referrer ?: ['mensaje/mensajes']);
+    }
+
     public function actionGrupo(): Response
     {
         return $this->redirect(['acuerdo-custodia/index']);

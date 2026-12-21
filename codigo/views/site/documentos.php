@@ -4,6 +4,7 @@
 /** @var array $conteoCategorias */
 /** @var app\models\Usuario[] $usuarios */
 /** @var array $filtros */
+/** @var bool $puedeEditar */
 
 use yii\bootstrap5\Html;
 use yii\helpers\Url;
@@ -41,9 +42,13 @@ $obtenerIconoArchivo = static function (string $ext): string {
     </div>
 
     <div class="d-flex flex-wrap gap-2">
-        <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalSubirDocumento">
-            <i class="bi bi-cloud-upload me-1"></i> Subir documento
-        </button>
+        <?php if ($puedeEditar): ?>
+            <button type="button" class="btn btn-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#modalSubirDocumento">
+                <i class="bi bi-cloud-upload me-1"></i> Subir documento
+            </button>
+        <?php else: ?>
+            <span class="badge text-bg-light border">Solo lectura: eres responsable del acuerdo</span>
+        <?php endif; ?>        
     </div>
 </div>
 
@@ -170,14 +175,16 @@ $obtenerIconoArchivo = static function (string $ext): string {
                                             <i class="bi bi-download"></i>
                                         </a>
 
-                                        <?= Html::beginForm(['documento/eliminar', 'id' => $doc->idDocumento], 'post', [
-                                            'class' => 'd-inline',
-                                            'onsubmit' => "return confirm('¿Seguro que deseas eliminar este documento?');",
-                                        ]) ?>
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        <?= Html::endForm() ?>
+                                        <?php if ($puedeEditar): ?>
+                                            <?= Html::beginForm(['documento/eliminar', 'id' => $doc->idDocumento], 'post', [
+                                                'class' => 'd-inline',
+                                                'onsubmit' => "return confirm('¿Seguro que deseas eliminar este documento?');",
+                                            ]) ?>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            <?= Html::endForm() ?>
+                                        <?php endif; ?>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -223,43 +230,45 @@ $obtenerIconoArchivo = static function (string $ext): string {
     </div>
 </div>
 
-<!-- Modal para subir un nuevo documento -->
-<div class="modal fade" id="modalSubirDocumento" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">Subir Nuevo Documento</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+<?php if ($puedeEditar): ?>
+    <!-- Modal para subir un nuevo documento -->
+    <div class="modal fade" id="modalSubirDocumento" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Subir Nuevo Documento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <?= Html::beginForm(['documento/subir'], 'post', ['enctype' => 'multipart/form-data']) ?>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Nombre del documento *</label>
+                            <input type="text" name="Documento[nombre]" class="form-control" maxlength="255" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Categoría</label>
+                            <select name="Documento[categoria]" class="form-select">
+                                <option value="otro">Sin categoría</option>
+                                <option value="medico">Médico</option>
+                                <option value="escolar">Escolar</option>
+                                <option value="legal">Legal</option>
+                                <option value="financiero">Financiero</option>
+                                <option value="otro">Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold">Archivo *</label>
+                            <input type="file" name="archivo" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">Guardar documento</button>
+                    </div>
+                <?= Html::endForm() ?>
             </div>
-            <?= Html::beginForm(['documento/subir'], 'post', ['enctype' => 'multipart/form-data']) ?>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Nombre del documento *</label>
-                        <input type="text" name="Documento[nombre]" class="form-control" maxlength="255" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Categoría</label>
-                        <select name="Documento[categoria]" class="form-select">
-                            <option value="otro">Sin categoría</option>
-                            <option value="medico">Médico</option>
-                            <option value="escolar">Escolar</option>
-                            <option value="legal">Legal</option>
-                            <option value="financiero">Financiero</option>
-                            <option value="otro">Otro</option>
-                        </select>
-                    </div>
-
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold">Archivo *</label>
-                        <input type="file" name="archivo" class="form-control" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Guardar documento</button>
-                </div>
-            <?= Html::endForm() ?>
         </div>
     </div>
-</div>
+<?php endif; ?>
