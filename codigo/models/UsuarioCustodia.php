@@ -19,8 +19,7 @@ use Yii;
 class UsuarioCustodia extends \yii\db\ActiveRecord
 {
     const ROL_PROGENITOR = 'progenitor';
-    const ROL_TUTOR = 'tutor';
-    const ROL_INVITADO = 'invitado';
+    const ROL_RESPONSABLE = 'responsable';
 
     /**
      * {@inheritdoc}
@@ -37,15 +36,13 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
     {
         return [
             [['permisos', 'porcentajeGastos'], 'default', 'value' => null],
-            [['rol'], 'default', 'value' => self::ROL_INVITADO],
-            [['idCustodia', 'idUsuario'], 'required'],
+            [['idCustodia', 'idUsuario', 'rol'], 'required'],
             [['idCustodia', 'idUsuario'], 'integer'],
             [['porcentajeGastos'], 'number', 'min' => 0, 'max' => 100],
             [['rol'], 'string', 'max' => 25],
             [['rol'], 'in', 'range' => [
                 self::ROL_PROGENITOR,
-                self::ROL_TUTOR,
-                self::ROL_INVITADO,
+                self::ROL_RESPONSABLE,
             ]],
             [['permisos'], 'string', 'max' => 100],
             [['idCustodia', 'idUsuario'], 'unique', 'targetAttribute' => ['idCustodia', 'idUsuario']],
@@ -86,5 +83,31 @@ class UsuarioCustodia extends \yii\db\ActiveRecord
     public function getIdUsuario0()
     {
         return $this->hasOne(Usuario::class, ['idUsuario' => 'idUsuario']);
+    }
+
+    public static function obtenerCustodiasPorUsuario(int $userId){
+        return self::find()
+            ->select('idCustodia')
+            ->where(['idUsuario'=>$userId])
+            ->scalar();
+    }
+
+    public static function responsablesCustodia(int $idCustodia){
+        return self::find()
+            ->alias('uc')
+            ->select(['u.email','u.nombre','u.apellidos',
+                      'uc.rol','uc.permisos','uc.porcentajeGastos'])
+            ->from(['uc'=>'usuario_custodia'])
+            ->innerJoin('usuario u', 'u.idUsuario=uc.idUsuario')
+            ->where(['uc.idCustodia'=>$idCustodia])
+            ->asArray()
+            ->all();
+    }
+
+    public static function esMiembro(int $idCustodia, int $idUsuario): bool
+    {
+        return self::find()
+            ->where(['idCustodia' => $idCustodia, 'idUsuario' => $idUsuario])
+            ->exists();
     }
 }

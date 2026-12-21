@@ -33,7 +33,7 @@ class Usuario extends ActiveRecord implements IdentityInterface
 {
     const ROL_ADMIN = 'admin';
     const ROL_PROGENITOR = 'progenitor';
-    const ROL_TUTOR = 'tutor';
+    const ROL_RESPONSABLE = 'responsable';
     const ROL_INVITADO = 'invitado';
 
     // Atributos para almacenar el control de cambio de la posible contraseña.
@@ -70,7 +70,7 @@ class Usuario extends ActiveRecord implements IdentityInterface
             [['rol'], 'in', 'range' => [
                 self::ROL_ADMIN,
                 self::ROL_PROGENITOR,
-                self::ROL_TUTOR,
+                self::ROL_RESPONSABLE,
                 self::ROL_INVITADO,
             ]],
             [['email'], 'unique'],
