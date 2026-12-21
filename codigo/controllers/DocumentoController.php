@@ -6,6 +6,7 @@ namespace app\controllers;
 
 use Yii;
 use app\models\Documento;
+use app\models\Organizador;
 use app\models\Usuario;
 use yii\filters\AccessControl;
 use yii\filters\VerbFilter;
@@ -56,6 +57,11 @@ class DocumentoController extends Controller
         }
 
         return null;
+    }
+
+    private function esProgenitor(int $idCustodia): bool
+    {
+        return Organizador::rolEnAcuerdo((int) Yii::$app->user->id, $idCustodia) === 'progenitor';
     }
 
     public function actionIndex(): string|Response
@@ -120,12 +126,14 @@ class DocumentoController extends Controller
         $usuarios = Usuario::find()
             ->innerJoin('usuario_custodia', 'usuario_custodia.idUsuario = usuario.idUsuario')
             ->where(['usuario_custodia.idCustodia' => $idCustodia])
+            ->andWhere(['usuario_custodia.rol' => 'progenitor'])
             ->all();
 
         return $this->render('//site/documentos', [
             'documentos' => $documentos,
             'conteoCategorias' => $conteoCategorias,
             'usuarios' => $usuarios,
+            'puedeEditar' => $this->esProgenitor($idCustodia),
             'filtros' => [
                 'q' => $q,
                 'categoria' => $categoria,
@@ -140,6 +148,11 @@ class DocumentoController extends Controller
         $idCustodia = $this->getActiveCustodiaId();
         if ($idCustodia === null) {
             return $this->redirect(['site/grupo']);
+        }
+
+        if(!$this->esProgenitor($idCustodia)) {
+            Yii::$app->session->setFlash('error', 'Solo los progenitores del acuerdo pueden subir documentos.');
+            return $this->redirect(['index']);
         }
 
         $model = new Documento();
@@ -227,6 +240,11 @@ class DocumentoController extends Controller
 
         if (!$doc) {
             throw new NotFoundHttpException('El documento solicitado no existe.');
+        }
+
+        if(!$this->esProgenitor($idCustodia)) {
+            Yii::$app->session->setFlash('error', 'Solo los progenitores del acuerdo pueden eliminar documentos.');
+            return $this->redirect(['index']);
         }
 
         $rutaCompleta = Yii::getAlias(self::UPLOAD_DIR) . DIRECTORY_SEPARATOR . basename((string) $doc->ruta);
