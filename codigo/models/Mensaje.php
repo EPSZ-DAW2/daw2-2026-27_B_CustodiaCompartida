@@ -95,6 +95,8 @@ class Mensaje extends \yii\db\ActiveRecord
     public static function obtenerMensajes(int $idHilo, int $idUsuario){
         $mensajes=self::find()
             ->where(['idHilo'=>$idHilo])
+            ->with('emisor0')
+            ->orderBy(['indice'=>SORT_ASC, 'fecha'=>SORT_ASC])
             ->all();
 
             self::updateAll(

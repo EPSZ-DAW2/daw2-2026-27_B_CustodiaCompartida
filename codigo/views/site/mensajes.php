@@ -7,6 +7,15 @@ $idHijoActual = Yii::$app->session->get('idHijo');
 $idHilo=Yii::$app->request->get('idHilo');
 
 $this->title = 'Mensajería por Temas';
+
+$coloresTema = [
+    'salud'       => 'class="bi bi-square-fill text-danger me-1"',
+    'educacion'   => 'class="bi bi-square-fill text-primary me-1"',
+    'actividades' => 'class="bi bi-square-fill me-1" style="color: #E67E22;"',
+    'calendario'  => 'class="bi bi-square-fill text-info me-1"',
+    'gastos'      => 'class="bi bi-square-fill text-success me-1"',
+    'general'     => 'class="bi bi-square-fill text-secondary me-1"',
+];
 ?>
 
 <!-- Cabecera de la página -->
@@ -22,7 +31,7 @@ $this->title = 'Mensajería por Temas';
                 <?php else: ?>
                     Todos los menores
                 <?php endif; ?>
-            <strong>
+            </strong>
         </p>
             <?= Html::beginForm(['site/cambiar-hijo-mensaje'],'post',['class' => 'd-flex align-items-center'])?>  
                 <?php if(!empty($hijos)):?>
@@ -67,7 +76,7 @@ $this->title = 'Mensajería por Temas';
                 <label class="form-label fw-semibold text-muted mb-1">Menor en hilo</label>
                 <select name="menor" class="form-select form-select-sm">
                     <option value="" selected>Todos</option>
-                    <option value="1">Sí (Pepio)</option>
+                    <option value="1">Sí</option>
                     <option value="0">No</option>
                 </select>
             </div>
@@ -97,27 +106,39 @@ $this->title = 'Mensajería por Temas';
         <div class="card card-soft p-3 h-100 d-flex flex-column">
             <div class="d-flex justify-content-between align-items-center mb-3 px-1">
                 <h2 class="h6 fw-bold mb-0">Hilos de conversación</h2>
-                <span class="badge bg-light text-muted border rounded-pill">4 hilos</span>
+                <?php $numHilos = count($hilos); ?>
+                <span class="badge bg-light text-muted border rounded-pill">
+                    <?= $numHilos ?> <?= $numHilos === 1 ? 'hilo' : 'hilos' ?>
+                </span>
             </div>
 
             <div class="d-flex flex-column gap-2 flex-grow-1 small">
-                <?php if(!empty($hilos)):?>
-                    <?php foreach($hilos as $hilo):?>
+                <?php if (!empty($hilos)): ?>
+                    <?php foreach ($hilos as $hilo): ?>
+                        <?php
+                        $iconoTema = $coloresTema[strtolower($hilo['tipo'])] ?? $coloresTema['general'];
+                        $ultimo = $hilo->ultimoMensaje;
+                        ?>
                         <a href="<?= Url::to(['/mensaje/mensajes', 'idHilo' => $hilo['idHilo']]) ?>" class="text-decoration-none text-dark p-3 rounded border border-primary bg-primary-subtle bg-opacity-10">
                             <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
                                 <span class="fw-bold text-truncate">
-                                    <i class="bi bi-square-fill text-danger me-1" title="<?=Html::encode($hilo['tipo'])?>"></i><?=Html::encode($hilo['tipo'])?>
+                                    <i <?= $iconoTema ?> title="<?= Html::encode($hilo['tipo']) ?>"></i><?= Html::encode(ucfirst($hilo['tipo'])) ?>
                                 </span>
-                                <span class="badge bg-success-subtle text-success flex-shrink-0"><?=Html::encode($hilo['estado'])?></span>
+                                <?php $claseEstado = $hilo['estado'] === 'activo' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'; ?>
+                                <span class="badge <?= $claseEstado ?> flex-shrink-0"><?= Html::encode(ucfirst($hilo['estado'])) ?></span>
                             </div>
-                            <div class="text-muted text-truncate mb-1">Manuel: Perfecto, llevo la cartilla de vacunas.</div>
+                            <div class="text-muted text-truncate mb-1">
+                                <?= $ultimo ? Html::encode($ultimo->contenido) : 'Sin mensajes todavía' ?>
+                            </div>
                             <div class="d-flex justify-content-between align-items-center text-muted" style="font-size: 0.72rem;">
-                                <span><i class="bi bi-person-fill me-1"></i><?php $hilo['menor'] ? 'Incluye menor' : 'No Incluye menor' ?></span>
-                                <span>19 Dic · 18:15 h</span>
+                                <span><i class="bi bi-person-fill me-1"></i><?= !empty($hilo['menor']) ? 'Incluye menor' : 'No incluye menor' ?></span>
+                                <span>
+                                    <?= $ultimo ? Yii::$app->formatter->asDatetime($ultimo->fecha, 'php:d M · H:i \h') : '—' ?>
+                                </span>
                             </div>
                         </a>
                     <?php endforeach ?>
-                <?php endif?>
+                <?php endif ?>
                 <?php if(empty($hilos)):?>
                     <p>Inicia una conversación.</p>
                 <?php endif?>
@@ -153,9 +174,11 @@ $this->title = 'Mensajería por Temas';
             <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <div>
                     <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-square-fill text-danger" title="tipo"></i>
-                        <h2 class="h6 fw-bold mb-0"><?= Html::encode($hilos[$idHilo]['tipo']) ?></h2>
-                        <span class="badge bg-success-subtle text-success"><?= Html::encode($hilos[$idHilo]['estado']) ?></span>
+                        <?php $iconoTemaActivo = $coloresTema[strtolower($hilos[$idHilo]['tipo'])] ?? $coloresTema['general']; ?>
+                        <i <?= $iconoTemaActivo ?> title="<?= Html::encode($hilos[$idHilo]['tipo']) ?>"></i>
+                        <h2 class="h6 fw-bold mb-0"><?= Html::encode(ucfirst($hilos[$idHilo]['tipo'])) ?></h2>
+                        <?php $claseEstadoActivo = $hilos[$idHilo]['estado'] === 'activo' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'; ?>
+                        <span class="badge <?= $claseEstadoActivo ?> flex-shrink-0"><?= Html::encode(ucfirst($hilos[$idHilo]['estado'])) ?></span>
                     </div>
                     <div class="text-muted small mt-1">
                         <?php if($hilos[$idHilo]['menor']):?>
@@ -165,9 +188,11 @@ $this->title = 'Mensajería por Temas';
                         <?php endif?>
                     </div>
                 </div>
-            <a href="<?= Url::to(['mensaje/cerrar', 'idHilo' => $idHilo]) ?>" class="btn btn-sm btn-light border" title="Cerrar hilo">
-                <i class="bi bi-archive me-1"></i> Cerrar hilo
-            </a>
+            <?php if ($hilos[$idHilo]['estado'] === 'activo'): ?>
+                <a href="<?= Url::to(['mensaje/cerrar', 'idHilo' => $idHilo]) ?>" class="btn btn-sm btn-light border" title="Cerrar hilo">
+                    <i class="bi bi-archive me-1"></i> Cerrar hilo
+                </a>
+            <?php endif ?>
             </div>
 
             <!-- Aviso -->
@@ -181,8 +206,13 @@ $this->title = 'Mensajería por Temas';
                         <?php if($mensaje['emisor']!=Yii::$app->user->id):?>
                             <div class="p-3 border bg-light" style="max-width: 85%;">
                                 <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
-                                    <span class="fw-bold text-dark">Lucía Ramos Carrión</span>
-                                    <span class="text-muted" style="font-size: 0.72rem;"><?= Html::encode($mensaje['fecha']) ?></span>
+                                    <?php
+                                    $nombreEmisor = $mensaje->emisor0
+                                        ? trim($mensaje->emisor0->nombre . ' ' . ($mensaje->emisor0->apellidos ?? ''))
+                                        : 'Usuario';
+                                    ?>
+                                    <span class="fw-bold text-dark"><?= Html::encode($nombreEmisor) ?></span>
+                                    <span class="text-muted" style="font-size: 0.72rem;"><?= Yii::$app->formatter->asDatetime($mensaje['fecha'], 'php:d M · H:i \h') ?></span>
                                 </div>
                                 <p class="mb-2 text-dark">
                                     <?= Html::encode($mensaje['contenido'])?>
@@ -191,8 +221,14 @@ $this->title = 'Mensajería por Temas';
                         <?php else:?>
                             <div class="p-3 border border-primary-subtle bg-primary-subtle bg-opacity-10 align-self-end" style="max-width: 85%;">
                                 <div class="d-flex justify-content-between align-items-center gap-3 mb-1">
-                                    <span class="fw-bold text-dark">Manuel Nieto Prieto (Tú)</span>
-                                    <span class="text-muted" style="font-size: 0.72rem;"><?= Html::encode($mensaje['fecha']) ?></span>
+                                    <?php
+                                    $miUsuario = Yii::$app->user->identity;
+                                    $miNombre = $miUsuario
+                                        ? trim($miUsuario->nombre . ' ' . ($miUsuario->apellidos ?? '')) . ' (Tú)'
+                                        : 'Tú';
+                                    ?>
+                                    <span class="fw-bold text-dark"><?= Html::encode($miNombre) ?></span>
+                                    <span class="text-muted" style="font-size: 0.72rem;"><?= Yii::$app->formatter->asDatetime($mensaje['fecha'], 'php:d M · H:i \h') ?></span>
                                 </div>
                                 <p class="mb-2 text-dark">
                                     <?= Html::encode($mensaje['contenido']) ?>
@@ -210,32 +246,38 @@ $this->title = 'Mensajería por Temas';
                     <?php endforeach ?>
                 </div>
 
-            <!-- Formulario para enviar nuevo mensaje -->
-            <div class="p-3 border-top bg-light">
-                <form action="<?= Url::to(['mensaje/enviar']) ?>" method="post">
-                    <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
-                    <input type="hidden" name="Mensaje[idHilo]" value="<?=$idHilo?>">
-                    <div class="mb-2">
-                        <label class="form-label small fw-semibold text-muted mb-1">Nuevo mensaje</label>
-                        <textarea name="Mensaje[contenido]" class="form-control form-control-sm" rows="2" placeholder="Escribe un mensaje en este hilo..." required></textarea>
-                    </div>
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-primary btn-sm px-3">
-                            <i class="bi bi-send me-1"></i> Enviar mensaje
-                        </button>
-                    </div>
-                </form>
-            </div>
+            <?php if ($hilos[$idHilo]['estado'] === 'activo'): ?>
+                <!-- Formulario para enviar nuevo mensaje -->
+                <div class="p-3 border-top bg-light">
+                    <form action="<?= Url::to(['mensaje/enviar']) ?>" method="post">
+                        <input type="hidden" name="<?= Yii::$app->request->csrfParam ?>" value="<?= Yii::$app->request->csrfToken ?>">
+                        <input type="hidden" name="Mensaje[idHilo]" value="<?= $idHilo ?>">
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold text-muted mb-1">Nuevo mensaje</label>
+                            <textarea name="Mensaje[contenido]" class="form-control form-control-sm" rows="2" placeholder="Escribe un mensaje en este hilo..." required></textarea>
+                        </div>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-sm px-3">
+                                <i class="bi bi-send me-1"></i> Enviar mensaje
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            <?php else: ?>
+                <div class="p-3 border-top bg-light text-center text-muted small">
+                    <i class="bi bi-lock me-1"></i> Este hilo está cerrado y no admite nuevos mensajes.
+                </div>
+            <?php endif; ?>
         </div>
-        <?php else:?>
-            <div class="d-flex flex-column justify-content-center align-items-center text-center h-100 p-5 text-muted bg-light">
+        <?php else: ?>
+            <div class="d-flex flex-column justify-content-center align-items-center text-center h-100 p-5 text-muted bg-light rounded border">
                 <i class="bi bi-chat-square-text fs-1 mb-3 opacity-50"></i>
                 <h6 class="fw-semibold mb-1">Ningún hilo seleccionado</h6>
                 <p class="small mb-0">
                     Selecciona una conversación de la lista para ver los mensajes o crea un nuevo hilo.
                 </p>
             </div>
-        <?php endif?>
+        <?php endif; ?>
     </div>
 </div>
 

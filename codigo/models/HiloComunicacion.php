@@ -114,6 +114,12 @@ class HiloComunicacion extends \yii\db\ActiveRecord
         return $this->hasMany(Mensaje::class, ['idHilo' => 'idHilo']);
     }
 
+    public function getUltimoMensaje()
+    {
+        return $this->hasOne(Mensaje::class, ['idHilo' => 'idHilo'])
+            ->orderBy(['indice' => SORT_DESC, 'fecha' => SORT_DESC]);
+    }
+
     public static function obtenerHilos(
         int $idCustodia, 
         int $idMenor,
@@ -152,6 +158,7 @@ class HiloComunicacion extends \yii\db\ActiveRecord
         }
 
         return $query
+            ->with('ultimoMensaje')
             ->indexBy('idHilo')
             ->all();
     }

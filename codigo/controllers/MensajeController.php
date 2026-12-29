@@ -11,7 +11,7 @@ use app\models\HiloComunicacion;
 
 
 
-class MensajeController extends controller{
+class MensajeController extends Controller{
 
     public function obtenerHijosCustodia(){
         //ontenemos el id de custodia
